@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi tawaf dan sa'i</title>
+<meta name="claude:search" content="Simulasi animasi interaktif tata cara tawaf dan sa'i dalam ibadah umrah. Jamaah bergerak tujuh putaran mengelilingi Ka'bah dan tujuh lintasan antara Shafa dan Marwah, sementara panel bacaan menampilkan doa dan dzikir dalam teks Arab, latin, dan arti sesuai posisinya. Ada tombol putar, jeda, kecepatan, lompat per putaran, pilihan jamaah laki-laki untuk raml dan lari kecil, serta penghitung putaran tawaf di lokasi dengan peta posisi langsung dari GPS ponsel dan tombol manual. Mirip panduan manasik umrah bergambar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1218);--ink:light-dark(#1a1916,#eceae4);--mut:light-dark(#5f5b52,#a9a69d);--gold:light-dark(#94650a,#e2b558);--grn:light-dark(#0d7a44,#45c985);--floor:light-dark(#ece9e2,#1c212b);--ring:light-dark(#dcd8ce,#2b323f);--card:light-dark(#ffffff,#171b23);--line:light-dark(#e2ded4,#2a303b);--dot:light-dark(#ffffff,#e6e3da);--dotl:light-dark(#aca697,#5d6372);--rock:light-dark(#9a8b76,#6f6455)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 12px}
+h3{margin:0 0 6px;font-size:18px}
+p{margin:0 0 10px}
+.lede{color:var(--mut);max-width:62ch;font-size:17px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{font-weight:600;font-size:16px;font-family:inherit;padding:13px 20px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:46px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button,select{font-family:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-top:12px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.where{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;font-size:17px;margin-bottom:8px}
+.where span:last-child{color:var(--gold)}
+svg.map{width:100%;height:auto;display:block;border-radius:18px;background:var(--floor)}
+#svgT{max-height:68vh;aspect-ratio:1}
+.lb{font:600 20px "Plus Jakarta Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--floor);stroke-width:6px;stroke-linejoin:round}
+.lb.m{fill:var(--mut);font-weight:400}
+.lb.g{fill:var(--grn)}
+.laps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px;align-items:center}
+.laps small{color:var(--mut);font-size:14px;margin-right:4px}
+.laps button{min-width:44px;height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;font-family:inherit;cursor:pointer}
+.laps button.done{background:color-mix(in srgb,var(--gold) 20%,var(--card));border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.laps button.now{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ctrl button{height:46px;min-width:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ctrl button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:0 20px}
+.ctrl svg{width:18px;height:18px;fill:currentColor}
+.ctrl label{display:flex;align-items:center;gap:8px;color:var(--mut);margin-left:auto}
+select{font-size:16px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+input[type=range]{width:100%;margin:14px 0 6px;accent-color:var(--gold);height:28px}
+.opts{display:flex;gap:6px 18px;flex-wrap:wrap}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--gold)}
+.read{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.5vw,30px);min-height:420px}
+.ph{color:var(--gold);font-weight:600;margin-bottom:4px}
+.how{color:var(--mut)}
+.du{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.ar{font:400 clamp(26px,3.2vw,34px)/1.9 Amiri,"Traditional Arabic",serif;text-align:right;margin:0 0 8px;color:var(--ink)}
+.lat{font-style:italic;font-size:17px;margin-bottom:6px}
+.mean{color:var(--mut)}
+.src{font-size:14px;color:var(--mut);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+body.nolat .lat,body.nomean .mean{display:none}
+.flow{background:var(--ink);color:var(--bg)}
+.flow .lede{color:color-mix(in srgb,var(--bg) 75%,var(--ink))}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:22px;position:relative}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{border-top:4px solid color-mix(in srgb,var(--bg) 30%,var(--ink));padding-top:14px}
+.step.on{border-color:var(--gold)}
+.step b{display:block;font-size:18px;margin-bottom:4px}
+.step p{font-size:15px;color:color-mix(in srgb,var(--bg) 78%,var(--ink));margin:0}
+.step .ar{color:inherit;font-size:24px;text-align:left;direction:rtl;text-align:right;margin:6px 0 0}
+.step button{margin-top:10px;background:none;border:2px solid var(--gold);color:var(--bg);border-radius:10px;padding:8px 14px;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer;min-height:44px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+@media(max-width:860px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes ul{margin:0;padding-left:20px}
+.notes li{margin-bottom:8px}
+.notes li strong{color:var(--gold)}
+.locg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.locg{grid-template-columns:minmax(0,1fr)}}
+#locRing{width:min(100%,240px);display:block;margin:0 auto 12px}
+#locRing .n{font:800 84px "Plus Jakarta Sans",sans-serif;fill:var(--ink)}
+#locRing .d{font:400 20px "Plus Jakarta Sans",sans-serif;fill:var(--mut)}
+.gps{border-radius:14px;padding:12px 14px;background:var(--floor);font-size:15px;margin-bottom:12px}
+.gps b{color:var(--gold)}
+button.big{width:100%;min-height:72px;border-radius:16px;border:0;background:var(--gold);color:#fff;font-weight:800;font-size:19px;font-family:inherit;cursor:pointer;margin:6px 0 10px;padding:10px 16px}
+.loc .ctrl button{flex:1 1 auto}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details li{margin-bottom:8px}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+footer p{max-width:90ch}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Simulasi tawaf dan sa'i</h1>
+<p class="lede">Tekan putar dan ikuti titik emas. Bacaan di panel berganti sendiri sesuai posisi jamaah: di garis Hajar Aswad, di antara dua rukun, di atas bukit, dan di antara lampu hijau.</p>
+<div class="tabs" role="tablist">
+<button id="tab-tawaf" role="tab" aria-selected="true">Tawaf, 7 putaran</button>
+<button id="tab-sai" role="tab" aria-selected="false">Sa'i, 7 lintasan</button>
+<button id="tab-lokasi" role="tab" aria-selected="false">Hitung tawaf di lokasi</button>
+</div>
+</div></header>
+
+<main class="band stage wrap" id="stage">
+<section>
+<div class="where"><span id="wh1">Putaran 1 dari 7</span><span id="wh2"></span></div>
+
+<svg id="svgT" class="map" viewBox="-300 -300 600 600" role="img" aria-label="Denah mataf: Ka'bah di tengah, jamaah berputar berlawanan arah jarum jam">
+<g id="ringsT"></g>
+<line x1="76" y1="0" x2="300" y2="0" stroke="var(--grn)" stroke-width="3" stroke-dasharray="9 7"/>
+<g id="crowdT"></g>
+<g id="arrowsT"></g>
+<path id="trail" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+<polygon points="80,8 8,-64 -64,8 8,80" fill="#000" opacity=".16"/>
+<path id="hijrF" fill="var(--dot)" opacity=".55"/>
+<path id="hijrO" fill="none" stroke="var(--dotl)" stroke-width="10" stroke-linecap="round"/>
+<path id="hijr" fill="none" stroke="#f3f0e8" stroke-width="6" stroke-linecap="round"/>
+<polygon points="72,0 0,-72 -72,0 0,72" fill="#15130f"/>
+<polygon points="60,0 0,-60 -60,0 0,60" fill="none" stroke="#c9a24a" stroke-width="4"/>
+<polygon points="56,0 0,-56 -56,0 0,56" fill="none" stroke="#2a2620" stroke-width="1.5"/>
+<line x1="52" y1="-20" x2="40" y2="-32" stroke="#d6b04a" stroke-width="7"/>
+<circle cx="67" cy="0" r="7" fill="#3b2d25" stroke="#c4c8cc" stroke-width="3"/>
+<circle cx="74" cy="-74" r="9" fill="#dcc78e" stroke="#8a6d2a" stroke-width="2"/>
+<text class="lb" x="86" y="-12">Hajar Aswad</text>
+<text class="lb m" x="150" y="24">garis mulai</text>
+<text class="lb" x="0" y="-86" text-anchor="middle" id="lbIraqi">Rukun Iraqi</text>
+<text class="lb" x="-86" y="30" text-anchor="end">Rukun Syami</text>
+<text class="lb" x="0" y="100" text-anchor="middle">Rukun Yamani</text>
+<text class="lb" x="-100" y="-104" text-anchor="middle">Hijr Ismail</text>
+<text class="lb" x="88" y="-84">Maqam Ibrahim</text>
+<text class="lb m" x="0" y="6" text-anchor="middle" fill="#fff" style="fill:#e9e4d6;stroke:none">Ka'bah</text>
+<g id="meT"><circle r="18" fill="var(--gold)" opacity=".28"/><circle r="9" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/></g>
+</svg>
+
+<svg id="svgS" class="map" viewBox="0 0 600 270" role="img" aria-label="Denah mas'a: bukit Shafa di kiri, Marwah di kanan, lampu hijau di tengah" hidden>
+<rect x="0" y="66" width="600" height="140" fill="var(--floor)"/>
+<line x1="0" y1="66" x2="600" y2="66" stroke="var(--ring)" stroke-width="4"/>
+<line x1="0" y1="206" x2="600" y2="206" stroke="var(--ring)" stroke-width="4"/>
+<line x1="90" y1="136" x2="510" y2="136" stroke="var(--ring)" stroke-width="3" stroke-dasharray="10 8"/>
+<rect x="212" y="68" width="53" height="136" fill="var(--grn)" opacity=".14"/>
+<rect x="212" y="60" width="53" height="9" rx="3" fill="var(--grn)"/>
+<rect x="212" y="203" width="53" height="9" rx="3" fill="var(--grn)"/>
+<g id="arrowsS" fill="var(--mut)" opacity=".7"></g>
+<path d="M0,210 C8,150 28,116 52,114 C78,112 96,150 104,210 Z" fill="var(--rock)"/>
+<path d="M52,114 C78,112 96,150 104,210 L70,210 C70,170 62,130 52,114 Z" fill="#000" opacity=".14"/>
+<path d="M496,210 C504,150 522,116 548,114 C572,112 592,150 600,210 Z" fill="var(--rock)"/>
+<path d="M548,114 C572,112 592,150 600,210 L566,210 C566,170 558,130 548,114 Z" fill="#000" opacity=".14"/>
+<g id="crowdS"></g>
+<g id="meS"><circle r="16" fill="var(--gold)" opacity=".28"/><circle r="8.5" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/></g>
+<text class="lb g" x="238" y="44" text-anchor="middle">Lampu hijau</text>
+<text class="lb m" x="450" y="44" text-anchor="middle">↑ arah Ka'bah</text>
+<text class="lb" x="52" y="244" text-anchor="middle">Shafa</text>
+<text class="lb" x="548" y="244" text-anchor="middle">Marwah</text>
+<text class="lb m" x="300" y="244" text-anchor="middle">sekitar 400 m</text>
+</svg>
+
+<div class="laps" id="laps"></div>
+<div class="ctrl">
+<button id="bPrev" aria-label="Bacaan sebelumnya"><svg viewBox="0 0 20 20"><path d="M4 3h2v14H4zM17 3v14L7 10z"/></svg></button>
+<button id="bPlay" class="pri"><svg viewBox="0 0 20 20" id="icPlay"><path d="M5 3l12 7-12 7z"/></svg><span id="tPlay">Putar</span></button>
+<button id="bNext" aria-label="Bacaan berikutnya"><svg viewBox="0 0 20 20"><path d="M14 3h2v14h-2zM3 3v14l10-7z"/></svg></button>
+<button id="bRe">Ulang</button>
+<label for="spd">Kecepatan <select id="spd"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+</div>
+<input type="range" id="scrub" min="0" max="100" step="0.1" value="0" aria-label="Posisi simulasi">
+<div class="opts">
+<label><input type="checkbox" id="oMale" checked> Jamaah laki-laki (raml dan lari kecil)</label>
+<label><input type="checkbox" id="oLat" checked> Latin</label>
+<label><input type="checkbox" id="oMean" checked> Arti</label>
+</div>
+</section>
+
+<aside class="read" aria-live="polite">
+<p class="ph" id="rPh"></p>
+<h2 id="rT"></h2>
+<p class="how" id="rHow"></p>
+<div id="rBody"></div>
+<p class="src" id="rSrc"></p>
+</aside>
+</main>
+
+<section class="band wrap loc" id="loc" hidden>
+<div class="locg">
+<div>
+<svg id="locMap" class="map" viewBox="-300 -300 600 600" role="img" aria-label="Peta posisi Anda terhadap Ka'bah dari GPS ponsel" style="aspect-ratio:1;margin-bottom:12px"></svg>
+<button class="big" id="lGps" style="min-height:52px;background:var(--ink);color:var(--bg)">Aktifkan GPS ponsel</button>
+<svg id="locRing" viewBox="-120 -120 240 240" role="img" aria-label="Jumlah putaran tawaf yang sudah selesai">
+<g id="locSeg"></g>
+<text class="n" id="locN" x="0" y="22" text-anchor="middle">0</text>
+<text class="d" x="0" y="54" text-anchor="middle">dari 7 putaran</text>
+</svg>
+<div class="gps" id="locSt">Berdiri sejajar garis Hajar Aswad (lampu hijau di dinding), lalu tekan Mulai.</div>
+<button class="big" id="lTap">Mulai di garis Hajar Aswad</button>
+<div class="ctrl">
+<button id="lUndo">Batalkan 1 putaran</button>
+<button id="lReset">Ulang dari nol</button>
+</div>
+<details>
+<summary>Seberapa akurat GPS di Masjidil Haram?</summary>
+<ul>
+<li>Titik emas di peta adalah posisi Anda menurut GPS, dan lingkaran pucat di sekitarnya adalah rentang kelesetannya. Arah mata angin Ka'bah di peta digambar kira-kira, dengan sudut Hajar Aswad menghadap timur.</li>
+<li>GPS ponsel biasanya meleset 5 sampai 20 m di area terbuka, dan bisa lebih dari 30 m di lantai beratap, basement, atau dekat bangunan tinggi. Jarak jamaah ke Ka'bah saat tawaf di mataf sering hanya 10 sampai 40 m, jadi meleset sedikit saja sudah berpengaruh.</li>
+<li>Karena itu hitungan GPS hanya bantuan. Tekan tombol besar setiap kali melewati garis Hajar Aswad. Tombol itu selalu menang atas GPS dan sekaligus mengkalibrasi ulang.</li>
+<li>Di lantai atas dan atap, sinyal lebih lemah. Andalkan tombol manual.</li>
+<li>Hitungan tersimpan di ponsel, jadi tidak hilang bila halaman tertutup. Bila ragu jumlah putaran, ambil yang lebih sedikit.</li>
+<li>Fitur lokasi tidak bisa berjalan di pratinjau claude.ai. Di sana halaman ini menjadi penghitung manual. GPS hanya aktif bila halaman dibuka langsung di browser ponsel melalui alamat https.</li>
+</ul>
+</details>
+</div>
+<aside class="read" id="lRead" aria-live="polite"></aside>
+</div>
+</section>
+
+<section class="band flow"><div class="wrap">
+<h2>Urutan umrah dari miqat sampai tahallul</h2>
+<p class="lede">Tawaf, shalat di belakang Maqam Ibrahim, dan sa'i bisa diputar di simulasi di atas.</p>
+<div class="steps">
+<div class="step"><b>Ihram dan niat</b><p>Mandi, memakai pakaian ihram, lalu berniat di miqat. Talbiyah dibaca terus sampai mulai tawaf.</p><p class="ar" lang="ar">لَبَّيْكَ اللّٰهُمَّ عُمْرَةً</p><p>Labbaika Allāhumma 'umratan</p></div>
+<div class="step on" id="stT"><b>Tawaf</b><p>Tujuh putaran, Ka'bah di sebelah kiri, mulai dan selesai di garis Hajar Aswad.</p><button data-go="tawaf" data-t="0">Putar tawaf</button></div>
+<div class="step" id="stM"><b>Shalat dan zamzam</b><p>Dua rakaat di belakang Maqam Ibrahim, lalu minum air zamzam.</p><button data-go="tawaf" data-t="maqam">Lompat ke sini</button></div>
+<div class="step" id="stS"><b>Sa'i</b><p>Tujuh lintasan, mulai di Shafa dan berakhir di Marwah.</p><button data-go="sai" data-t="0">Putar sa'i</button></div>
+<div class="step" id="stH"><b>Tahallul</b><p>Mencukur atau memendekkan rambut. Umrah selesai.</p><button data-go="sai" data-t="end">Lompat ke sini</button></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap notes">
+<div><h3>Saat tawaf</h3><ul>
+<li><strong>Berwudhu</strong> dan menutup aurat. Menurut jumhur ulama, tawaf tanpa wudhu tidak sah.</li>
+<li>Ka'bah selalu di sebelah kiri. Berjalan di luar Hijr Ismail, karena Hijr termasuk bagian Ka'bah.</li>
+<li>Laki-laki membuka bahu kanan (idhthiba') selama tawaf dan berjalan cepat (raml) di putaran 1 sampai 3.</li>
+<li>Bila ragu sudah berapa putaran, ambil jumlah yang lebih sedikit.</li>
+</ul></div>
+<div><h3>Saat sa'i</h3><ul>
+<li>Shafa ke Marwah dihitung satu lintasan, Marwah ke Shafa dihitung dua. Lintasan ketujuh selesai di <strong>Marwah</strong>.</li>
+<li>Wudhu tidak wajib untuk sa'i, tetapi dianjurkan.</li>
+<li>Lari kecil di antara lampu hijau hanya untuk laki-laki.</li>
+<li>Boleh berhenti sejenak untuk minum atau beristirahat, lalu melanjutkan.</li>
+</ul></div>
+<div><h3>Tentang bacaan</h3><ul>
+<li>Bacaan yang tetap: takbir di Hajar Aswad, doa sapu jagat antara Rukun Yamani dan Hajar Aswad, serta takbir dan tahlil di Shafa dan Marwah.</li>
+<li>Doa per putaran di buku manasik boleh dibaca, tetapi tidak wajib. Berdoa dengan bahasa sendiri juga sah.</li>
+<li>Bacakan dengan suara pelan agar tidak mengganggu jamaah lain.</li>
+</ul></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Sumber utama: hadits Jabir tentang haji Nabi ﷺ (HR Muslim no. 1218), QS Al-Baqarah 125, 158 dan 201, serta hadits yang disebut di setiap bacaan. Denah bersifat skematis; jarak, kepadatan, dan ukuran tidak sesuai skala. Untuk hal fikih yang rinci, ikuti arahan pembimbing ibadah rombongan Anda.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Bacaan ---------- */
+const D=[
+{ar:'سُبْحَانَ اللهِ، وَالْحَمْدُ لِلّٰهِ، وَلَا إِلٰهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ',lat:'Subḥānallāh, walḥamdulillāh, wa lā ilāha illallāh, wallāhu akbar',id:'Mahasuci Allah, segala puji bagi Allah, tiada tuhan selain Allah, Allah Mahabesar.',src:'HR Muslim no. 2137'},
+{ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ',lat:'Lā ḥaula wa lā quwwata illā billāh',id:'Tiada daya dan kekuatan kecuali dengan pertolongan Allah.',src:'HR Bukhari no. 6384, Muslim no. 2704'},
+{ar:'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ',lat:'Rabbanā lā tuzigh qulūbanā ba\'da iż hadaitanā wa hab lanā min ladunka raḥmah, innaka antal-wahhāb',id:'Ya Tuhan kami, janganlah Engkau condongkan hati kami setelah Engkau beri petunjuk, dan karuniakanlah kami rahmat dari sisi-Mu. Sungguh Engkau Maha Pemberi.',src:'QS Ali \'Imran: 8'},
+{ar:'اللّٰهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ',lat:'Allāhumma innī as\'alukal-\'afwa wal-\'āfiyata fid-dun-yā wal-ākhirah',id:'Ya Allah, aku memohon ampunan dan keselamatan di dunia dan akhirat.',src:'HR Abu Dawud no. 5074, Ibnu Majah no. 3871'},
+{ar:'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ',lat:'Rabbanagh-fir lī wa liwālidayya wa lil-mu\'minīna yauma yaqūmul-ḥisāb',id:'Ya Tuhan kami, ampunilah aku, kedua orang tuaku, dan orang-orang beriman pada hari diadakan perhitungan.',src:'QS Ibrahim: 41'},
+{ar:'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ',lat:'Yā muqallibal-qulūb, ṡabbit qalbī \'alā dīnik',id:'Wahai Zat yang membolak-balikkan hati, teguhkanlah hatiku di atas agama-Mu.',src:'HR Tirmidzi no. 2140'},
+{ar:'اللّٰهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',lat:'Allāhumma innaka \'afuwwun tuḥibbul-\'afwa fa\'fu \'annī',id:'Ya Allah, Engkau Maha Pemaaf dan menyukai pemaafan, maka maafkanlah aku.',src:'HR Tirmidzi no. 3513'}
+];
+const ISTILAM={ar:'بِسْمِ اللهِ وَاللهُ أَكْبَرُ',lat:'Bismillāhi wallāhu akbar',id:'Dengan nama Allah, dan Allah Mahabesar.'};
+const ATINA={ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',lat:'Rabbanā ātinā fid-dun-yā ḥasanah, wa fil-ākhirati ḥasanah, wa qinā \'ażāban-nār',id:'Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka.'};
+const MAQAM={ar:'وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى',lat:'Wattakhiżū min maqāmi Ibrāhīma muṣallā',id:'Dan jadikanlah sebagian Maqam Ibrahim tempat shalat.'};
+const ZAMZAM={ar:'اللّٰهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا وَاسِعًا، وَشِفَاءً مِنْ كُلِّ دَاءٍ',lat:'Allāhumma innī as\'aluka \'ilman nāfi\'an, wa rizqan wāsi\'an, wa syifā\'an min kulli dā\'',id:'Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang luas, dan kesembuhan dari segala penyakit.'};
+const SAFA1=[{ar:'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللهِ',lat:'Innaṣ-ṣafā wal-marwata min sya\'ā\'irillāh',id:'Sesungguhnya Shafa dan Marwah termasuk syiar-syiar Allah.'},{ar:'أَبْدَأُ بِمَا بَدَأَ اللهُ بِهِ',lat:'Abda\'u bimā bada\'allāhu bih',id:'Aku memulai dengan apa yang Allah mulai.'}];
+const BUKIT=[{ar:'اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ',lat:'Allāhu akbar, Allāhu akbar, Allāhu akbar',id:'Allah Mahabesar, Allah Mahabesar, Allah Mahabesar.'},{ar:'لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ',lat:'Lā ilāha illallāhu waḥdahū lā syarīka lah, lahul-mulku wa lahul-ḥamdu wa huwa \'alā kulli syai\'in qadīr. Lā ilāha illallāhu waḥdah, anjaza wa\'dah, wa naṣara \'abdah, wa hazamal-aḥzāba waḥdah',id:'Tiada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan segala puji, dan Dia Mahakuasa atas segala sesuatu. Tiada tuhan selain Allah semata; Dia menepati janji-Nya, menolong hamba-Nya, dan mengalahkan pasukan sekutu sendirian.'}];
+const IGHFIR={ar:'رَبِّ اغْفِرْ وَارْحَمْ، إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ',lat:'Rabbigh-fir warḥam, innaka antal-a\'azzul-akram',id:'Ya Tuhanku, ampunilah dan rahmatilah. Sungguh Engkau Mahaperkasa lagi Mahamulia.'};
+
+/* ---------- State ---------- */
+const S={mode:'tawaf',tT:0.4,tS:0,speed:1,male:true,lat:true,mean:true,play:false};
+let segT=[],segS=[],totT=0,totS=0,cpT=[],cpS=[],lastId='';
+const R=140,K=72,GA=.30,GB=.42;
+
+function buildT(){segT=[];let t=0;for(let r=0;r<7;r++){const d=(S.male&&r<3)?14:17;segT.push({k:'round',r,t0:t,d});t+=d}segT.push({k:'maqam',r:7,t0:t,d:12});t+=12;segT.push({k:'zamzam',r:7,t0:t,d:9});t+=9;totT=t;cpT=checkpoints(atT,totT)}
+function buildS(){segS=[];let t=0;const p=(o)=>{o.t0=t;segS.push(o);t+=o.d};p({k:'hill',id:'safa1',at:0,lap:0,d:7});p({k:'hill',id:'bukit',at:0,lap:0,d:9});for(let l=0;l<7;l++){const f=l%2?1:0;p({k:'walk',lap:l,from:f,d:16});if(l<6)p({k:'hill',id:'bukit',at:1-f,lap:l+1,d:8})}p({k:'hill',id:'tahallul',at:1,lap:7,d:10});totS=t;cpS=checkpoints(atS,totS)}
+function find(segs,t){for(const s of segs)if(t<s.t0+s.d)return s;return segs[segs.length-1]}
+function checkpoints(fn,tot){const c=[0];let prev=fn(0).id;for(let t=.05;t<tot;t+=.05){const id=fn(t).id;if(id!==prev){c.push(+t.toFixed(2));prev=id}}return c}
+
+function atT(t){
+  const s=find(segT,t),f=Math.min(1,Math.max(0,(t-s.t0)/s.d));
+  if(s.k==='round'){const tt=t-s.t0,W=3,deg=tt<W?6*tt/W:6+354*Math.min(1,(tt-W)/(s.d-W)),a=deg*Math.PI/180,f=deg/360;const key=tt<W?'istilam':deg>=268?'yamani':'dzikir';
+    return {s,f,a,x:R*Math.cos(a),y:-R*Math.sin(a),key,id:key+s.r,r:s.r}}
+  const e=s.k==='maqam'?Math.min(1,f*4):1,tx=92,ty=-92;
+  return {s,f,x:R+(tx-R)*e,y:ty*e,key:s.k,id:s.k,r:7}
+}
+function walkD(f,from){const a=from?1-GB:GA,b=from?1-GA:GB,m=S.male?1.4:1;const tot=a+(b-a)/m+(1-b),tau=f*tot;let d,g=false;if(tau<a){d=tau;g=d>a-.07}else if(tau<a+(b-a)/m){d=a+(tau-a)*m;g=true}else d=b+(tau-a-(b-a)/m);return {u:from?1-d:d,g}}
+function atS(t){
+  const s=find(segS,t),f=Math.min(1,Math.max(0,(t-s.t0)/s.d));
+  if(s.k==='walk'){const w=walkD(f,s.from);const x=90+w.u*420,y=s.from?170:102;const key=w.g?'hijau':'jalan';return {s,f,x,y,key,id:key+s.lap,lap:s.lap,u:w.u}}
+  const x=s.at?548:52;return {s,f,x,y:142,key:s.id,id:s.id+s.lap,lap:s.lap}
+}
+
+/* ---------- Bacaan untuk posisi ---------- */
+function readT(p){
+  const n=p.r+1,raml=S.male&&p.r<3;
+  const ph=p.r<7?`Putaran ${n} dari 7`+(raml?', raml':''):'Setelah tawaf';
+  if(p.key==='istilam')return {ph,t:'Di garis Hajar Aswad',how:(p.r===0?'Niatkan tawaf umrah dalam hati. ':'')+'Hadapkan badan ke Hajar Aswad, angkat tangan kanan ke arahnya (istilam), lalu lanjutkan dengan Ka\'bah di sisi kiri. Tidak perlu berdesakan untuk menciumnya.',p:[ISTILAM],src:'HR Bukhari no. 1613 (takbir setiap melewati Hajar Aswad); bismillah dari amalan Ibnu Umar (HR Baihaqi)'};
+  if(p.key==='dzikir')return {ph,t:'Berdzikir sambil berjalan',how:'Tidak ada bacaan khusus per putaran yang diajarkan Nabi ﷺ. Berdzikir, membaca Al-Qur\'an, atau berdoa dengan bahasa sendiri. Saran untuk putaran ini:'+(raml?' Laki-laki berjalan cepat dengan langkah pendek (raml).':''),p:[D[p.r]],src:D[p.r].src};
+  if(p.key==='yamani')return {ph,t:'Antara Rukun Yamani dan Hajar Aswad',how:'Di Rukun Yamani, usap dengan tangan kanan bila mudah. Bila padat, lewati saja tanpa isyarat. Lalu baca doa ini sampai garis Hajar Aswad.',p:[ATINA],src:'HR Abu Dawud no. 1892; QS Al-Baqarah: 201'};
+  if(p.key==='maqam')return {ph,t:'Shalat dua rakaat di belakang Maqam Ibrahim',how:'Tujuh putaran selesai. Laki-laki menutup kembali bahu kanan. Sambil menuju Maqam Ibrahim baca ayat ini, lalu shalat dua rakaat: rakaat pertama Al-Kafirun, rakaat kedua Al-Ikhlas. Bila padat, shalat di bagian masjid mana saja.',p:[MAQAM],src:'QS Al-Baqarah: 125; HR Muslim no. 1218'};
+  return {ph,t:'Minum air zamzam',how:'Minum zamzam dan berdoa untuk hajat apa pun. Sebelum menuju Shafa, disunnahkan kembali ber-istilam ke Hajar Aswad bila mudah.',p:[ZAMZAM],src:'Zamzam sesuai niat peminumnya (HR Ibnu Majah no. 3062); doa dinukil dari Ibnu Abbas (HR Daruquthni)'};
+}
+function readS(p){
+  const n=p.lap+1,to=p.s.from?'Shafa':'Marwah',fr=p.s.from?'Marwah':'Shafa';
+  if(p.key==='safa1')return {ph:'Awal sa\'i',t:'Mendekati bukit Shafa',how:'Baca ayat ini sekali saja, hanya di awal sa\'i, lalu naik ke Shafa.',p:SAFA1,src:'QS Al-Baqarah: 158; HR Muslim no. 1218'};
+  if(p.key==='bukit'){const h=p.s.at?'Marwah':'Shafa';return {ph:p.lap===0?'Sebelum lintasan 1':`Lintasan ${p.lap} selesai`,t:`Di atas bukit ${h}`,how:'Menghadap Ka\'bah dan angkat kedua tangan. Baca takbir dan tahlil ini, lalu berdoa bebas. Ulangi tiga kali.',p:BUKIT,src:'HR Muslim no. 1218 (hadits Jabir)'}}
+  if(p.key==='tahallul')return {ph:'Lintasan 7 selesai di Marwah',t:'Sa\'i selesai, lalu tahallul',how:'Laki-laki mencukur gundul (lebih utama) atau memendekkan rambut. Perempuan memotong ujung rambut kira-kira seruas jari. Dengan tahallul, umrah selesai dan larangan ihram berakhir. Alhamdulillah.',p:[],src:'QS Al-Fath: 27; HR Bukhari no. 1727'};
+  if(p.key==='hijau')return {ph:`Lintasan ${n} dari 7, ${fr} ke ${to}`,t:'Di antara dua lampu hijau',how:S.male?'Laki-laki berlari kecil di antara lampu hijau, lalu kembali berjalan biasa setelah melewatinya.':'Perempuan tetap berjalan biasa. Lari kecil hanya untuk laki-laki.',p:[IGHFIR],src:'Diriwayatkan dari Ibnu Mas\'ud dan Ibnu Umar (Ibnu Abi Syaibah)'};
+  return {ph:`Lintasan ${n} dari 7, ${fr} ke ${to}`,t:`Berjalan menuju ${to}`,how:'Berjalan biasa sambil berdzikir dan berdoa. Tidak ada bacaan khusus per lintasan. Saran untuk lintasan ini:',p:[D[p.lap]],src:D[p.lap].src};
+}
+function showRead(o,id){
+  if(id===lastId)return;lastId=id;
+  $('rPh').textContent=o.ph;$('rT').textContent=o.t;$('rHow').textContent=o.how;
+  $('rBody').innerHTML=o.p.map(x=>`<div class="du"><p class="ar" lang="ar" dir="rtl">${x.ar}</p><p class="lat">${x.lat}</p><p class="mean">${x.id}</p></div>`).join('');
+  $('rSrc').textContent=o.src?'Sumber: '+o.src:'';
+}
+
+/* ---------- Gambar statis ---------- */
+$('ringsT').innerHTML=[100,130,160,190,220,250,280].map(r=>`<circle r="${r}" fill="none" stroke="var(--ring)" stroke-width="2"/>`).join('');
+{const pts=[];for(let i=0;i<=24;i++){const ph=(-45-i*7.5)*Math.PI/180;pts.push(((-36+40*Math.cos(ph)).toFixed(1))+','+((-36+40*Math.sin(ph)).toFixed(1)))}const d='M'+pts.join(' L');$('hijr').setAttribute('d',d);$('hijrF').setAttribute('d',d+'Z');$('hijrO').setAttribute('d',d)}
+$('arrowsT').innerHTML=[40,115,195,240,320].map(g=>{const a=g*Math.PI/180,x=R*Math.cos(a),y=-R*Math.sin(a),rot=Math.atan2(-Math.cos(a),-Math.sin(a))*180/Math.PI;return `<path d="M-7,-8 L5,0 L-7,8" fill="none" stroke="var(--mut)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})"/>`}).join('');
+$('arrowsS').innerHTML=[150,330,460].map(x=>`<path d="M${x-6},${94} l12,8 l-12,8z"/>`).join('')+[150,330,460].map(x=>`<path d="M${x+6},${162} l-12,8 l12,8z"/>`).join('');
+
+/* ---------- Kerumunan ---------- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const crowdT=Array.from({length:150},()=>({r:92+rnd()*190,a:rnd()*Math.PI*2,w:.18+rnd()*.22}));
+const crowdS=Array.from({length:80},()=>({u:rnd(),l:rnd()<.5?0:1,j:(rnd()-.5)*44,v:.035+rnd()*.03}));
+crowdT.forEach(c=>{if(c.r<108)c.r+=24});
+$('crowdT').innerHTML=crowdT.map(()=>'<circle r="4.5" fill="var(--dot)" stroke="var(--dotl)" stroke-width="1.5"/>').join('');
+$('crowdS').innerHTML=crowdS.map(()=>'<circle r="4.5" fill="var(--dot)" stroke="var(--dotl)" stroke-width="1.5"/>').join('');
+const dotsT=[...$('crowdT').children],dotsS=[...$('crowdS').children];
+function moveCrowd(dt){
+  if(S.mode==='tawaf'){crowdT.forEach((c,i)=>{c.a+=c.w*dt*(150/c.r);const x=c.r*Math.cos(c.a),y=-c.r*Math.sin(c.a);dotsT[i].setAttribute('cx',x.toFixed(1));dotsT[i].setAttribute('cy',y.toFixed(1))})}
+  else{crowdS.forEach((c,i)=>{const g=c.u>GA&&c.u<GB;c.u+=(c.l?-1:1)*c.v*dt*(g?1.6:1);if(c.u>1)c.u-=1;if(c.u<0)c.u+=1;dotsS[i].setAttribute('cx',(90+c.u*420).toFixed(1));dotsS[i].setAttribute('cy',((c.l?170:102)+c.j*.6).toFixed(1))})}
+}
+
+/* ---------- Render ---------- */
+function renderT(){
+  const p=atT(S.tT);
+  $('meT').setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
+  if(p.s.k==='round'&&p.f>0){const pts=[];const n=Math.max(2,Math.ceil(p.f*72));for(let i=0;i<=n;i++){const a=p.a*i/n;pts.push((R*Math.cos(a)).toFixed(1)+','+(-R*Math.sin(a)).toFixed(1))}$('trail').setAttribute('d','M'+pts.join(' L'))}else $('trail').setAttribute('d','');
+  $('wh1').textContent=p.r<7?`Putaran ${p.r+1} dari 7`:'Tawaf selesai';
+  $('wh2').textContent=p.r<7?(S.male&&p.r<3?'Raml, berjalan cepat':'Berjalan biasa'):(p.key==='maqam'?'Shalat 2 rakaat':'Minum zamzam');
+  laps(p.r,7);showRead(readT(p),'T'+p.id+S.male);
+  $('stT').classList.toggle('on',p.r<7);$('stM').classList.toggle('on',p.r===7);$('stS').classList.remove('on');$('stH').classList.remove('on');
+}
+function renderS(){
+  const p=atS(S.tS);
+  $('meS').setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
+  const done=p.s.k==='walk'?p.lap:p.lap;
+  if(p.s.k==='walk'){$('wh1').textContent=`Lintasan ${p.lap+1} dari 7`;$('wh2').textContent=p.s.from?'Marwah ke Shafa':'Shafa ke Marwah'}
+  else{$('wh1').textContent=p.lap===7?'Sa\'i selesai':(p.lap===0?'Mulai di Shafa':`Lintasan ${p.lap} selesai`);$('wh2').textContent=p.key==='tahallul'?'Tahallul':`Di bukit ${p.s.at?'Marwah':'Shafa'}`}
+  laps(p.s.k==='walk'?done:(p.lap===7?7:-1-p.lap),7);showRead(readS(p),'S'+p.id+S.male);
+  $('stT').classList.remove('on');$('stM').classList.remove('on');$('stS').classList.toggle('on',p.key!=='tahallul');$('stH').classList.toggle('on',p.key==='tahallul');
+}
+let lapKey='';
+function laps(cur,n){
+  /* cur: indeks putaran berjalan; untuk sa'i di bukit, -1-lap berarti lap lintasan selesai */
+  const sai=S.mode==='sai';let doneN=cur>=0?cur:-1-cur,now=cur>=0?cur:-1;
+  const k=S.mode+cur;if(k===lapKey)return;lapKey=k;
+  let h=`<small>${sai?'Lintasan':'Putaran'}</small>`;
+  for(let i=0;i<n;i++)h+=`<button data-lap="${i}" class="${i<doneN?'done':''} ${i===now?'now':''}" aria-label="${sai?'Lintasan':'Putaran'} ${i+1}">${i+1}</button>`;
+  h+=`<button data-lap="${n}" class="${cur===n?'now':''}" style="padding:0 14px">${sai?'Tahallul':'Shalat dan zamzam'}</button>`;
+  $('laps').innerHTML=h;
+}
+function render(){
+  const lok=S.mode==='lokasi';$('stage').toggleAttribute('hidden',lok);$('loc').toggleAttribute('hidden',!lok);$('tab-lokasi').setAttribute('aria-selected',lok);
+  if(lok){$('tab-tawaf').setAttribute('aria-selected',false);$('tab-sai').setAttribute('aria-selected',false);renderLoc();return}
+  const tawaf=S.mode==='tawaf';
+  $('svgT').toggleAttribute('hidden',!tawaf);$('svgS').toggleAttribute('hidden',tawaf);
+  $('tab-tawaf').setAttribute('aria-selected',tawaf);$('tab-sai').setAttribute('aria-selected',!tawaf);
+  const sc=$('scrub');sc.max=(tawaf?totT:totS).toFixed(1);sc.value=(tawaf?S.tT:S.tS).toFixed(1);
+  tawaf?renderT():renderS();
+  $('tPlay').textContent=S.play?'Jeda':'Putar';
+  $('icPlay').innerHTML=S.play?'<path d="M4 3h4v14H4zM12 3h4v14h-4z"/>':'<path d="M5 3l12 7-12 7z"/>';
+  document.body.classList.toggle('nolat',!S.lat);document.body.classList.toggle('nomean',!S.mean);
+}
+
+/* ---------- Kontrol ---------- */
+const setHash=h=>{try{history.replaceState(null,'','#'+h)}catch(e){}};
+const tot=()=>S.mode==='tawaf'?totT:totS;
+const getT=()=>S.mode==='tawaf'?S.tT:S.tS;
+const setT=v=>{v=Math.max(0,Math.min(tot(),v));if(S.mode==='tawaf')S.tT=v;else S.tS=v};
+function jump(dir){const cp=S.mode==='tawaf'?cpT:cpS,t=getT();let v;if(dir>0)v=cp.find(c=>c>t+.05);else v=[...cp].reverse().find(c=>c<t-.6);setT((v??(dir>0?tot()-.01:0))+.02);render()}
+function mode(m){if(m==='lokasi')S.play=false;if(m!==S.mode){S.mode=m;lapKey='';lastId='';moveCrowd(0)}render()}
+$('tab-tawaf').onclick=()=>{setHash('tawaf');mode('tawaf')};
+$('tab-sai').onclick=()=>{setHash('sai');mode('sai')};
+$('tab-lokasi').onclick=()=>{setHash('lokasi');mode('lokasi')};
+$('bPlay').onclick=()=>{if(getT()>=tot()-.02)setT(0);S.play=!S.play;render()};
+$('bPrev').onclick=()=>jump(-1);$('bNext').onclick=()=>jump(1);
+$('bRe').onclick=()=>{setT(0);render()};
+$('spd').onchange=e=>{S.speed=+e.target.value};
+$('scrub').oninput=e=>{setT(+e.target.value);render()};
+$('oMale').onchange=e=>{const fT=S.tT/totT,fS=S.tS/totS;S.male=e.target.checked;buildT();buildS();S.tT=fT*totT;S.tS=fS*totS;lastId='';render()};
+$('oLat').onchange=e=>{S.lat=e.target.checked;render()};
+$('oMean').onchange=e=>{S.mean=e.target.checked;render()};
+$('laps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.lap;
+  if(S.mode==='tawaf'){const s=segT[i];S.tT=s.t0+.02}else{const s=i===7?segS[segS.length-1]:segS.find(x=>x.k==='walk'&&x.lap===i);S.tS=s.t0+.02}render()};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const m=b.dataset.go;mode(m);setHash(m);
+  const t=b.dataset.t;if(m==='tawaf')S.tT=t==='maqam'?segT[7].t0+.02:0;else S.tS=t==='end'?segS[segS.length-1].t0+.02:0;
+  S.play=!reduce;render();$('wh1').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;
+  if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('bPlay').click()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='tawaf'||h==='sai'||h==='lokasi')mode(h)});
+
+/* ---------- Hitung di lokasi ---------- */
+const KA={lat:21.422487,lon:39.826206};
+const L={on:false,n:0,acc:0,gps:false,sLat:null,sLon:null,lastB:null,d:null,a:null,tap:0,msg:'',watch:null,pt:null,trail:[]};
+function saveLoc(){try{localStorage.setItem('tawafLokasi',JSON.stringify({on:L.on,n:L.n,acc:L.acc,tap:L.tap}))}catch(e){}}
+function loadLoc(){try{const o=JSON.parse(localStorage.getItem('tawafLokasi')||'null');if(o){L.on=!!o.on;L.n=o.n|0;L.acc=+o.acc||0;L.tap=+o.tap||0}}catch(e){}}
+function geo(la,lo){const k=Math.PI/180,x=(lo-KA.lon)*k*Math.cos(KA.lat*k)*6371000,y=(la-KA.lat)*k*6371000;return {d:Math.hypot(x,y),b:(Math.atan2(x,y)/k+360)%360}}
+function onPos(p){
+  const c=p.coords;L.gps=true;L.a=Math.round(c.accuracy);
+  const w=c.accuracy<12?.5:c.accuracy<=40?.3:.15;
+  if(L.sLat===null){L.sLat=c.latitude;L.sLon=c.longitude}else{L.sLat+=w*(c.latitude-L.sLat);L.sLon+=w*(c.longitude-L.sLon)}
+  const g=geo(L.sLat,L.sLon);L.d=Math.round(g.d);L.pt={x:g.d*Math.sin(g.b*Math.PI/180),y:g.d*Math.cos(g.b*Math.PI/180)};
+  L.trail.push(L.pt);if(L.trail.length>90)L.trail.shift();
+  if(c.accuracy>40){L.msg='Sinyal GPS lemah. Hitungan otomatis berhenti sementara; pakai tombol.';renderLoc();return}
+  if(g.d>400){L.msg='Posisi Anda jauh dari Ka\'bah. Hitungan otomatis aktif setelah Anda berada di area tawaf.';L.lastB=null;renderLoc();return}
+  if(g.d<6){renderLoc();return}
+  if(L.on&&L.n<7&&L.lastB!==null){let dl=L.lastB-g.b;dl=((dl+540)%360)-180;
+    if(Math.abs(dl)<45){L.acc+=dl;
+      if(L.acc>=360){L.n++;L.acc-=360;buzz();if(L.n>=7)L.acc=0}
+      if(L.acc<-40){L.msg='Arah putaran tampak terbalik. Pastikan Ka\'bah di sebelah kiri.';L.acc=-40}else L.msg=''}}
+  L.lastB=g.b;saveLoc();renderLoc();
+}
+function onErr(e){L.gps=false;L.msg=e&&e.code===1?'Lokasi tidak diizinkan di sini, jadi halaman ini menjadi penghitung manual. Tekan tombol besar setiap melewati garis Hajar Aswad.':'GPS belum tersedia. Pakai tombol manual.';renderLoc()}
+function startGps(){if(L.watch!==null&&L.gps)return;if(L.watch!==null){try{navigator.geolocation.clearWatch(L.watch)}catch(e){}L.watch=null}try{if(!navigator.geolocation)return onErr();L.watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){onErr()}
+  try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
+function buzz(){try{navigator.vibrate?.(200)}catch(e){}}
+$('lTap').onclick=()=>{if(!L.on){L.on=true;L.n=0}else if(L.n<7){L.n++;buzz()}L.acc=0;L.tap=Date.now();saveLoc();startGps();renderLoc()};
+$('lGps').onclick=()=>{L.msg='';startGps();renderLoc()};
+$('lUndo').onclick=()=>{if(L.n>0)L.n--;L.acc=0;L.tap=Date.now();saveLoc();renderLoc()};
+$('lReset').onclick=()=>{L.on=false;L.n=0;L.acc=0;L.tap=0;saveLoc();renderLoc()};
+function locRead(){
+  if(!L.on)return readT({key:'istilam',r:0});
+  if(L.n>=7)return readT({key:'maqam',r:7});
+  const fresh=Date.now()-L.tap<12000&&L.acc<25;
+  if(fresh)return readT({key:'istilam',r:L.n});
+  if(L.gps&&L.acc>=268)return readT({key:'yamani',r:L.n});
+  if(L.gps)return readT({key:'dzikir',r:L.n});
+  const o=readT({key:'dzikir',r:L.n});return {...o,how:o.how+' Begitu tiba di Rukun Yamani, beralih ke doa kedua.',p:[D[L.n],ATINA],src:D[L.n].src+'; doa kedua: HR Abu Dawud no. 1892'};
+}
+function renderMap(){
+  const d=L.pt?Math.hypot(L.pt.x,L.pt.y):0,far=d>1500,rg=far?75:Math.max(75,d*1.2),u=270/rg,k=Math.max(5,8.5*u);
+  const step=[10,20,50,100,200,500].find(v=>rg/v<=4.5)||500;let h='';
+  for(let m=step;m<=rg;m+=step)h+=`<circle r="${(m*u).toFixed(1)}" fill="none" stroke="var(--ring)" stroke-width="2"/><text class="lb m" x="0" y="${(m*u-6).toFixed(1)}" text-anchor="middle">${m} m</text>`;
+  h+=`<line x1="${k}" y1="0" x2="300" y2="0" stroke="var(--grn)" stroke-width="3" stroke-dasharray="9 7"/>`;
+  h+=`<polygon points="${k},0 0,${-k} ${-k},0 0,${k}" fill="#15130f" stroke="#c9a24a" stroke-width="2"/><circle cx="${k}" cy="0" r="5" fill="#3b2d25" stroke="#c4c8cc" stroke-width="2"/>`;
+  h+=`<text class="lb" x="0" y="-270" text-anchor="middle">Utara</text><text class="lb m" x="292" y="-10" text-anchor="end">garis Hajar Aswad</text>`;
+  if(!L.pt)h+=`<text class="lb" x="0" y="${k+70}" text-anchor="middle">${L.gps?'Mencari posisi':'GPS belum aktif'}</text>`;
+  else if(far){const a=Math.atan2(L.pt.x,L.pt.y);h+=`<path d="M0,-285 l-12,22 h24z" fill="var(--gold)" transform="rotate(${(a*180/Math.PI+180).toFixed(0)})"/><text class="lb" x="0" y="${k+70}" text-anchor="middle">Anda ${d>=10000?Math.round(d/1000):(d/1000).toFixed(1)} km dari Ka'bah</text>`}
+  else{const x=L.pt.x*u,y=-L.pt.y*u;
+    if(L.trail.length>1)h+=`<polyline points="${L.trail.map(p=>(p.x*u).toFixed(1)+','+(-p.y*u).toFixed(1)).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>`;
+    h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(14,(L.a||0)*u).toFixed(1)}" fill="var(--gold)" opacity=".2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/>`;
+    h+=`<text class="lb" x="${x.toFixed(1)}" y="${(y+(y<-200?34:-20)).toFixed(1)}" text-anchor="${x>170?'end':x<-170?'start':'middle'}">Anda, ${Math.round(d)} m</text>`}
+  $('locMap').innerHTML=h;$('lGps').hidden=L.gps;
+}
+let locId='';
+function renderLoc(){
+  if(S.mode!=='lokasi')return;
+  renderMap();
+  const n=Math.min(7,L.n),f=L.on&&n<7?Math.max(0,Math.min(1,L.acc/360)):0;
+  $('locN').textContent=n;
+  const seg=[];for(let i=0;i<7;i++){const a0=-90+i*360/7+2,a1=-90+(i+1)*360/7-2,fill=i<n?1:i===n?f:0;
+    const arc=(e,c,w)=>{const k=Math.PI/180,b=a0+(a1-a0)*e,x0=100*Math.cos(a0*k),y0=100*Math.sin(a0*k),x1=100*Math.cos(b*k),y1=100*Math.sin(b*k);return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A100,100 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+    seg.push(arc(1,'var(--line)',18));if(fill>0)seg.push(arc(fill,'var(--gold)',18))}
+  $('locSeg').innerHTML=seg.join('');
+  $('lTap').textContent=!L.on?'Mulai di garis Hajar Aswad':n>=7?'Tujuh putaran selesai':`Saya melewati garis Hajar Aswad (putaran ${n+1} selesai)`;
+  $('lTap').disabled=L.on&&n>=7;
+  let st=!L.on?'Berdiri sejajar garis Hajar Aswad (lampu hijau di dinding), lalu tekan Mulai.':n>=7?'Tawaf selesai. Lanjutkan shalat dua rakaat di belakang Maqam Ibrahim.':L.gps?(L.a===null?'GPS aktif, mencari posisi.':`GPS aktif, akurasi sekitar ${L.a} m`+(L.d!==null?`, ${L.d} m dari Ka'bah`:'')+`. Perkiraan putaran ini: ${Math.max(0,Math.round(L.acc/3.6))}%.`):'Mode manual. Tekan tombol besar setiap kali melewati garis Hajar Aswad.';
+  if(!L.on&&L.gps&&L.d!==null)st+=` GPS aktif, akurasi sekitar ${L.a} m, ${L.d>1500?(L.d/1000).toFixed(1)+' km':L.d+' m'} dari Ka'bah.`;if(L.msg&&(L.on&&n<7||!L.gps))st+=' '+L.msg;
+  $('locSt').textContent=st;
+  const o=locRead(),id=o.t+o.ph+(o.p.length);if(id===locId)return;locId=id;
+  $('lRead').innerHTML=`<p class="ph"></p><h2></h2><p class="how"></p>`+o.p.map(x=>`<div class="du"><p class="ar" lang="ar" dir="rtl">${x.ar}</p><p class="lat">${x.lat}</p><p class="mean">${x.id}</p></div>`).join('')+`<p class="src"></p>`;
+  const q=s=>$('lRead').querySelector(s);q('.ph').textContent=o.ph;q('h2').textContent=o.t;q('.how').textContent=o.how;q('.src').textContent=o.src?'Sumber: '+o.src:'';
+}
+setInterval(()=>{if(S.mode==='lokasi')renderLoc()},3000);
+
+/* ---------- Loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(S.play&&S.mode!=='lokasi'){const d=dt*S.speed;setT(getT()+d);moveCrowd(d);if(getT()>=tot()-.001)S.play=false;render()}
+  requestAnimationFrame(frame);
+}
+
+function start(d){
+  if(d&&typeof d==='object')for(const k of ['mode','tT','tS','speed','male','lat','mean'])if(k in d)S[k]=d[k];
+  const h=location.hash.slice(1);if(h==='tawaf'||h==='sai'||h==='lokasi')S.mode=h;
+  loadLoc();if(L.on)startGps();if(S.mode==='lokasi')S.play=false;
+  $('oMale').checked=S.male;$('oLat').checked=S.lat;$('oMean').checked=S.mean;$('spd').value=String(S.speed);
+  buildT();buildS();S.tT=Math.min(S.tT,totT);S.tS=Math.min(S.tS,totS);
+  const m=S.mode;S.mode=m==='tawaf'?'sai':'tawaf';moveCrowd(0);S.mode=m;moveCrowd(0);
+  if(S.mode!=='lokasi')S.play=!reduce;render();requestAnimationFrame(t=>{last=t;frame(t)});
+}
+window.claude?.hot?.snapshot?.(()=>({mode:S.mode,tT:S.tT,tS:S.tS,speed:S.speed,male:S.male,lat:S.lat,mean:S.mean}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
