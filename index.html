@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulasi tawaf dan sa'i</title>
-<meta name="claude:search" content="Simulasi animasi interaktif tata cara tawaf dan sa'i dalam ibadah umrah. Jamaah bergerak tujuh putaran mengelilingi Ka'bah dan tujuh lintasan antara Shafa dan Marwah, sementara panel bacaan menampilkan doa dan dzikir dalam teks Arab, latin, dan arti sesuai posisinya. Tiap putaran tawaf menampilkan beberapa doa yang berganti mengikuti posisi. Ada tombol putar, jeda, kecepatan, lompat per putaran, pilihan jamaah laki-laki untuk raml dan lari kecil, serta penghitung putaran tawaf di lokasi dengan peta posisi langsung dari GPS ponsel dan tombol manual. Mirip panduan manasik umrah bergambar.">
+<meta name="claude:search" content="Simulasi animasi interaktif tata cara tawaf dan sa'i dalam ibadah umrah. Jamaah bergerak tujuh putaran mengelilingi Ka'bah dan tujuh lintasan antara Shafa dan Marwah, sementara panel bacaan menampilkan doa dan dzikir dalam teks Arab, latin, dan arti sesuai posisinya. Tiap putaran tawaf menampilkan beberapa doa yang berganti mengikuti posisi. Ada tombol putar, jeda, kecepatan, lompat per putaran, pilihan jamaah laki-laki untuk raml dan lari kecil, serta penghitung putaran tawaf otomatis di lokasi dengan peta posisi langsung dari GPS ponsel dan tombol manual sebagai cadangan. Mirip panduan manasik umrah bergambar.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tawaf">
+<meta name="theme-color" content="#15130f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
@@ -209,9 +215,11 @@ footer p{max-width:90ch}
 <summary>Seberapa akurat GPS di Masjidil Haram?</summary>
 <ul>
 <li>Doa di layar berganti empat kali tiap putaran. Dengan GPS, pergantiannya mengikuti posisi Anda. Tanpa GPS, doa berganti sendiri kira-kira tiap 45 detik, dan Anda bisa memakai tombol "Doa berikutnya" bila langkah Anda lebih cepat atau lebih lambat.</li>
-<li>Titik emas di peta adalah posisi Anda menurut GPS, dan lingkaran pucat di sekitarnya adalah rentang kelesetannya. Arah mata angin Ka'bah di peta digambar kira-kira, dengan sudut Hajar Aswad menghadap timur.</li>
+<li>Titik emas di peta adalah posisi Anda menurut GPS, dan lingkaran pucat di sekitarnya adalah rentang kelesetannya. Garis Hajar Aswad di peta dan di hitungan memakai arah kira-kira 105 derajat dari utara, dilihat dari tengah Ka'bah.</li>
 <li>GPS ponsel biasanya meleset 5 sampai 20 m di area terbuka, dan bisa lebih dari 30 m di lantai beratap, basement, atau dekat bangunan tinggi. Jarak jamaah ke Ka'bah saat tawaf di mataf sering hanya 10 sampai 40 m, jadi meleset sedikit saja sudah berpengaruh.</li>
-<li>Karena itu hitungan GPS hanya bantuan. Tekan tombol besar setiap kali melewati garis Hajar Aswad. Tombol itu selalu menang atas GPS dan sekaligus mengkalibrasi ulang.</li>
+<li>Hitungan dimulai sendiri saat GPS melihat Anda melewati garis Hajar Aswad, lalu bertambah setiap satu keliling penuh, dengan bunyi pendek. Biarkan layar menyala dan ponsel tidak terkunci, karena hitungan berhenti bila aplikasi ditutup atau layar mati.</li>
+<li>Bila hitungan GPS terasa meleset, tekan tombol besar saat melewati garis Hajar Aswad, atau "Batalkan 1 putaran". Tombol selalu menang atas GPS dan sekaligus mengkalibrasi ulang.</li>
+<li>Untuk memasang sebagai aplikasi di iPhone: buka di Safari, tekan Bagikan, lalu "Tambah ke Layar Utama". Setelah dibuka sekali, aplikasi tetap bisa dipakai tanpa internet.</li>
 <li>Di lantai atas dan atap, sinyal lebih lemah. Andalkan tombol manual.</li>
 <li>Hitungan tersimpan di ponsel, jadi tidak hilang bila halaman tertutup. Bila ragu jumlah putaran, ambil yang lebih sedikit.</li>
 <li>Fitur lokasi tidak bisa berjalan di pratinjau claude.ai. Di sana halaman ini menjadi penghitung manual. GPS hanya aktif bila halaman dibuka langsung di browser ponsel melalui alamat https.</li>
@@ -437,10 +445,10 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='tawaf'||h==='sai'||h==='lokasi')mode(h)});
 
 /* ---------- Hitung di lokasi ---------- */
-const KA={lat:21.422487,lon:39.826206};
-const L={on:false,n:0,acc:0,gps:false,sLat:null,sLon:null,lastB:null,d:null,a:null,tap:0,msg:'',watch:null,pt:null,trail:[],qo:0};
+const KA={lat:21.422487,lon:39.826206},HA=105;
+const L={on:false,n:0,acc:0,gps:false,sLat:null,sLon:null,lastB:null,d:null,a:null,tap:0,msg:'',watch:null,pt:null,trail:[],qo:0,rel:null,auto:false};
 function saveLoc(){try{localStorage.setItem('tawafLokasi',JSON.stringify({on:L.on,n:L.n,acc:L.acc,tap:L.tap}))}catch(e){}}
-function loadLoc(){try{const o=JSON.parse(localStorage.getItem('tawafLokasi')||'null');if(o){L.on=!!o.on;L.n=o.n|0;L.acc=+o.acc||0;L.tap=+o.tap||0}}catch(e){}}
+function loadLoc(){try{const o=JSON.parse(localStorage.getItem('tawafLokasi')||'null');if(o&&Date.now()-(+o.tap||0)<6*3600e3){L.on=!!o.on;L.n=o.n|0;L.acc=+o.acc||0;L.tap=+o.tap||0}}catch(e){}}
 function geo(la,lo){const k=Math.PI/180,x=(lo-KA.lon)*k*Math.cos(KA.lat*k)*6371000,y=(la-KA.lat)*k*6371000;return {d:Math.hypot(x,y),b:(Math.atan2(x,y)/k+360)%360}}
 function onPos(p){
   const c=p.coords;L.gps=true;L.a=Math.round(c.accuracy);
@@ -449,8 +457,11 @@ function onPos(p){
   const g=geo(L.sLat,L.sLon);L.d=Math.round(g.d);L.pt={x:g.d*Math.sin(g.b*Math.PI/180),y:g.d*Math.cos(g.b*Math.PI/180)};
   L.trail.push(L.pt);if(L.trail.length>90)L.trail.shift();
   if(c.accuracy>40){L.msg='Sinyal GPS lemah. Hitungan otomatis berhenti sementara; pakai tombol.';renderLoc();return}
-  if(g.d>400){L.msg='Posisi Anda jauh dari Ka\'bah. Hitungan otomatis aktif setelah Anda berada di area tawaf.';L.lastB=null;renderLoc();return}
+  if(g.d>400){L.msg='Posisi Anda jauh dari Ka\'bah. Hitungan otomatis aktif setelah Anda berada di area tawaf.';L.lastB=null;L.rel=null;renderLoc();return}
   if(g.d<6){renderLoc();return}
+  const rel=((HA-g.b)%360+360)%360;
+  if(!L.on&&g.d<150&&(L.rel===null?(rel<20||rel>345):(L.rel>270&&rel<90))){L.on=true;L.auto=true;L.n=0;L.acc=rel<180?rel:0;L.qo=0;L.tap=Date.now();L.lastB=g.b;buzz()}
+  L.rel=rel;
   if(L.on&&L.n<7&&L.lastB!==null){let dl=L.lastB-g.b;dl=((dl+540)%360)-180;
     if(Math.abs(dl)<45){L.acc+=dl;
       if(L.acc>=360){L.n++;L.acc-=360;buzz();if(L.n>=7)L.acc=0}
@@ -460,7 +471,12 @@ function onPos(p){
 function onErr(e){L.gps=false;L.msg=e&&e.code===1?'Lokasi tidak diizinkan di sini, jadi halaman ini menjadi penghitung manual. Tekan tombol besar setiap melewati garis Hajar Aswad.':'GPS belum tersedia. Pakai tombol manual.';renderLoc()}
 function startGps(){if(L.watch!==null&&L.gps)return;if(L.watch!==null){try{navigator.geolocation.clearWatch(L.watch)}catch(e){}L.watch=null}try{if(!navigator.geolocation)return onErr();L.watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){onErr()}
   try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
-function buzz(){try{navigator.vibrate?.(200)}catch(e){}}
+let actx=null;
+function buzz(){try{navigator.vibrate?.(200)}catch(e){}
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.25)}catch(e){}
+  try{const r=$('locRing');r.style.transition='none';r.style.transform='scale(1.08)';setTimeout(()=>{r.style.transition='transform .5s';r.style.transform=''},60)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&L.watch!==null)try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}});
+addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}},{once:true});
 $('lTap').onclick=()=>{if(!L.on){L.on=true;L.n=0}else if(L.n<7){L.n++;buzz()}L.acc=0;L.qo=0;L.tap=Date.now();saveLoc();startGps();renderLoc()};
 $('lPrevD').onclick=()=>{const q=locQ();if(q>0){L.qo-=1;L.tap=Math.min(L.tap,Date.now()-12001)}renderLoc()};
 $('lNextD').onclick=()=>{if(locQ()<3){const fr=Date.now()-L.tap<12000&&L.acc<25&&L.qo===0;if(fr)L.tap=Date.now()-12001;else L.qo+=1}renderLoc()};
@@ -480,9 +496,10 @@ function renderMap(){
   const d=L.pt?Math.hypot(L.pt.x,L.pt.y):0,far=d>1500,rg=far?75:Math.max(75,d*1.2),u=270/rg,k=Math.max(5,8.5*u);
   const step=[10,20,50,100,200,500].find(v=>rg/v<=4.5)||500;let h='';
   for(let m=step;m<=rg;m+=step)h+=`<circle r="${(m*u).toFixed(1)}" fill="none" stroke="var(--ring)" stroke-width="2"/><text class="lb m" x="0" y="${(m*u-6).toFixed(1)}" text-anchor="middle">${m} m</text>`;
-  h+=`<line x1="${k}" y1="0" x2="300" y2="0" stroke="var(--grn)" stroke-width="3" stroke-dasharray="9 7"/>`;
-  h+=`<polygon points="${k},0 0,${-k} ${-k},0 0,${k}" fill="#15130f" stroke="#c9a24a" stroke-width="2"/><circle cx="${k}" cy="0" r="5" fill="#3b2d25" stroke="#c4c8cc" stroke-width="2"/>`;
-  h+=`<text class="lb" x="0" y="-270" text-anchor="middle">Utara</text><text class="lb m" x="292" y="-10" text-anchor="end">garis Hajar Aswad</text>`;
+  const P=(b,r)=>(r*Math.sin(b*Math.PI/180)).toFixed(1)+','+(-r*Math.cos(b*Math.PI/180)).toFixed(1);
+  h+=`<polyline points="${P(HA,k)} ${P(HA,420)}" fill="none" stroke="var(--grn)" stroke-width="3" stroke-dasharray="9 7"/>`;
+  h+=`<polygon points="${P(HA,k)} ${P(HA-90,k)} ${P(HA-180,k)} ${P(HA-270,k)}" fill="#15130f" stroke="#c9a24a" stroke-width="2"/><circle cx="${P(HA,k).split(',')[0]}" cy="${P(HA,k).split(',')[1]}" r="5" fill="#3b2d25" stroke="#c4c8cc" stroke-width="2"/>`;
+  h+=`<text class="lb" x="0" y="-270" text-anchor="middle">Utara</text><text class="lb m" x="292" y="${(-292/Math.tan(HA*Math.PI/180)-12).toFixed(0)}" text-anchor="end">garis Hajar Aswad</text>`;
   if(!L.pt)h+=`<text class="lb" x="0" y="${k+70}" text-anchor="middle">${L.gps?'Mencari posisi':'GPS belum aktif'}</text>`;
   else if(far){const a=Math.atan2(L.pt.x,L.pt.y);h+=`<path d="M0,-285 l-12,22 h24z" fill="var(--gold)" transform="rotate(${(a*180/Math.PI+180).toFixed(0)})"/><text class="lb" x="0" y="${k+70}" text-anchor="middle">Anda ${d>=10000?Math.round(d/1000):(d/1000).toFixed(1)} km dari Ka'bah</text>`}
   else{const x=L.pt.x*u,y=-L.pt.y*u;
@@ -503,7 +520,7 @@ function renderLoc(){
   $('locSeg').innerHTML=seg.join('');
   $('lTap').textContent=!L.on?'Mulai di garis Hajar Aswad':n>=7?'Tujuh putaran selesai':`Saya melewati garis Hajar Aswad (putaran ${n+1} selesai)`;
   $('lTap').disabled=L.on&&n>=7;$('lNav').hidden=!L.on||n>=7;
-  let st=!L.on?'Berdiri sejajar garis Hajar Aswad (lampu hijau di dinding), lalu tekan Mulai.':n>=7?'Tawaf selesai. Lanjutkan shalat dua rakaat di belakang Maqam Ibrahim.':L.gps?(L.a===null?'GPS aktif, mencari posisi.':`GPS aktif, akurasi sekitar ${L.a} m`+(L.d!==null?`, ${L.d} m dari Ka'bah`:'')+`. Perkiraan putaran ini: ${Math.max(0,Math.round(L.acc/3.6))}%.`):'Mode manual. Tekan tombol besar setiap kali melewati garis Hajar Aswad.';
+  let st=!L.on?(L.gps&&L.d!==null&&L.d<150?'Penghitung otomatis siap. Hitungan dimulai sendiri saat Anda melewati garis Hajar Aswad. Biarkan layar menyala.':L.gps?'Penghitung otomatis akan aktif saat Anda berada di area tawaf.':'Aktifkan GPS agar putaran terhitung sendiri, atau berdiri sejajar garis Hajar Aswad lalu tekan Mulai.'):n>=7?'Tawaf selesai. Lanjutkan shalat dua rakaat di belakang Maqam Ibrahim.':L.gps?(L.a===null?'GPS aktif, mencari posisi.':`GPS aktif, akurasi sekitar ${L.a} m`+(L.d!==null?`, ${L.d} m dari Ka'bah`:'')+`. Perkiraan putaran ini: ${Math.max(0,Math.round(L.acc/3.6))}%.`):'Mode manual. Tekan tombol besar setiap kali melewati garis Hajar Aswad.';
   if(!L.on&&L.gps&&L.d!==null)st+=` GPS aktif, akurasi sekitar ${L.a} m, ${L.d>1500?(L.d/1000).toFixed(1)+' km':L.d+' m'} dari Ka'bah.`;if(L.msg&&!L.gps&&n<7)st=(L.on?'':st+' ')+L.msg;else if(L.msg&&L.on&&n<7)st+=' '+L.msg;
   $('locSt').textContent=st;
   const o=locRead(),id=o.t+o.ph+(o.p.length);if(id===locId)return;locId=id;
@@ -523,7 +540,11 @@ function frame(now){
 function start(d){
   if(d&&typeof d==='object')for(const k of ['mode','tT','tS','speed','male','lat','mean'])if(k in d)S[k]=d[k];
   const h=location.hash.slice(1);if(h==='tawaf'||h==='sai'||h==='lokasi')S.mode=h;
-  loadLoc();if(L.on)startGps();if(S.mode==='lokasi')S.play=false;
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,top=(()=>{try{return window.top===window}catch(e){return false}})();
+  if(!h&&app)S.mode='lokasi';
+  loadLoc();if(L.on||(top&&location.protocol==='https:'&&S.mode==='lokasi'))startGps();
+  if(top&&location.protocol==='https:'&&'serviceWorker' in navigator)try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+  if(S.mode==='lokasi')S.play=false;
   $('oMale').checked=S.male;$('oLat').checked=S.lat;$('oMean').checked=S.mean;$('spd').value=String(S.speed);
   buildT();buildS();S.tT=Math.min(S.tT,totT);S.tS=Math.min(S.tS,totS);
   const m=S.mode;S.mode=m==='tawaf'?'sai':'tawaf';moveCrowd(0);S.mode=m;moveCrowd(0);
