@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulasi tawaf dan sa'i</title>
-<meta name="claude:search" content="Simulasi animasi interaktif tata cara tawaf dan sa'i dalam ibadah umrah. Jamaah bergerak tujuh putaran mengelilingi Ka'bah dan tujuh lintasan antara Shafa dan Marwah, sementara panel bacaan menampilkan doa dan dzikir dalam teks Arab, latin, dan arti sesuai posisinya. Tiap putaran tawaf menampilkan beberapa doa yang berganti mengikuti posisi. Ada tombol putar, jeda, kecepatan, lompat per putaran, pilihan jamaah laki-laki untuk raml dan lari kecil, serta penghitung putaran tawaf otomatis di lokasi dengan peta posisi langsung dari GPS ponsel dan tombol manual sebagai cadangan. Mirip panduan manasik umrah bergambar.">
+<meta name="claude:search" content="Aplikasi umrah dengan penghitung tawaf dan simulasi animasi interaktif tata cara tawaf dan sa'i. Jamaah bergerak tujuh putaran mengelilingi Ka'bah dan tujuh lintasan antara Shafa dan Marwah, sementara panel bacaan menampilkan doa dan dzikir dalam teks Arab, latin, dan arti sesuai posisinya. Tiap putaran tawaf menampilkan beberapa doa yang berganti mengikuti posisi. Ada tombol putar, jeda, kecepatan, lompat per putaran, pilihan jamaah laki-laki untuk raml dan lari kecil, serta penghitung putaran tawaf otomatis di lokasi dengan peta posisi langsung dari GPS ponsel dan tombol manual sebagai cadangan. Mirip panduan manasik umrah bergambar.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,15 +23,23 @@ html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-header.band{padding-bottom:12px}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+header.bar{padding:max(14px,env(safe-area-inset-top,0px)) max(5vw,16px) 6px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
 h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 12px}
 h3{margin:0 0 6px;font-size:18px}
 p{margin:0 0 10px}
 .lede{color:var(--mut);max-width:62ch;font-size:17px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.tabs button{font-weight:600;font-size:16px;font-family:inherit;padding:13px 20px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:46px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600;font-size:13px;font-family:inherit;padding:6px 4px;border:0;border-radius:12px;background:none;color:var(--mut);cursor:pointer;min-height:56px}
+.tabs svg{width:24px;height:24px;fill:currentColor}
+.tabs button[aria-selected=true]{color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.dots{display:flex;gap:6px;margin:12px 0}.dots i{flex:1;height:10px;border-radius:5px;background:var(--line)}.dots i.done{background:var(--gold)}.dots i.now{background:color-mix(in srgb,var(--gold) 45%,var(--line))}
+#lw1{font-size:22px;font-weight:800}
+#slotLoc svg{max-height:46vh;margin:0 auto;width:auto;max-width:100%}
+.lB .ctrl{margin-bottom:10px}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0;text-align:center}
+#guide .opts{margin-top:8px}
 button,select{font-family:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-top:12px}
@@ -87,9 +95,6 @@ body.nolat .lat,body.nomean .mean{display:none}
 @media(max-width:860px){.locg>aside,.lB{grid-column:1;grid-row:auto}}
 #lRead{min-height:0}
 @media(max-width:860px){.locg{grid-template-columns:minmax(0,1fr)}}
-#locRing{width:min(100%,240px);display:block;margin:0 auto 12px}
-#locRing .n{font:800 84px "Plus Jakarta Sans",sans-serif;fill:var(--ink)}
-#locRing .d{font:400 20px "Plus Jakarta Sans",sans-serif;fill:var(--mut)}
 .gps{border-radius:14px;padding:12px 14px;background:var(--floor);font-size:15px;margin-bottom:12px}
 .gps b{color:var(--gold)}
 button.big{width:100%;min-height:72px;border-radius:16px;border:0;background:var(--gold);color:#fff;font-weight:800;font-size:19px;font-family:inherit;cursor:pointer;margin:6px 0 10px;padding:10px 16px}
@@ -102,21 +107,19 @@ footer p{max-width:90ch}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-<h1>Simulasi tawaf dan sa'i</h1>
-<p class="lede">Tekan putar dan ikuti titik emas. Bacaan di panel berganti sendiri sesuai posisi jamaah: di garis Hajar Aswad, di antara dua rukun, di atas bukit, dan di antara lampu hijau.</p>
-<div class="tabs" role="tablist">
-<button id="tab-tawaf" role="tab" aria-selected="true">Tawaf, 7 putaran</button>
-<button id="tab-sai" role="tab" aria-selected="false">Sa'i, 7 lintasan</button>
-<button id="tab-lokasi" role="tab" aria-selected="false">Hitung tawaf di lokasi</button>
-</div>
-</div></header>
+<header class="bar"><div class="wrap"><h1 id="hT">Hitung tawaf</h1></div></header>
+<nav class="tabs" role="tablist" aria-label="Menu aplikasi">
+<button id="tab-lokasi" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.5 17.5 12 12 17.5 6.5 12z"/></svg>Hitung</button>
+<button id="tab-tawaf" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V8l5-4-5-4z" transform="translate(0 2) scale(.92)"/></svg>Tawaf</button>
+<button id="tab-sai" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M2 20c1-6 3-9 5-9s3 4 4 9zM13 20c1-6 3-9 5-9s3 4 4 9z"/><path d="M6 6h12M15 3l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sa'i</button>
+<button id="tab-panduan" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Panduan</button>
+</nav>
 
 <main class="band stage wrap" id="stage">
 <section>
 <div class="where"><span id="wh1">Putaran 1 dari 7</span><span id="wh2"></span></div>
 
-<svg id="svgT" class="map" viewBox="-300 -300 600 600" role="img" aria-label="Denah mataf: Ka'bah di tengah, jamaah berputar berlawanan arah jarum jam">
+<div id="slotSim"><svg id="svgT" class="map" viewBox="-300 -300 600 600" role="img" aria-label="Denah mataf: Ka'bah di tengah, jamaah berputar berlawanan arah jarum jam">
 <g id="ringsT"></g>
 <line x1="76" y1="0" x2="300" y2="0" stroke="var(--grn)" stroke-width="3" stroke-dasharray="9 7"/>
 <g id="crowdT"></g>
@@ -141,7 +144,7 @@ footer p{max-width:90ch}
 <text class="lb" x="88" y="-84">Maqam Ibrahim</text>
 <text class="lb m" x="0" y="6" text-anchor="middle" fill="#fff" style="fill:#e9e4d6;stroke:none">Ka'bah</text>
 <g id="meT"><circle r="18" fill="var(--gold)" opacity=".28"/><circle r="9" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/></g>
-</svg>
+</svg></div>
 
 <svg id="svgS" class="map" viewBox="0 0 600 270" role="img" aria-label="Denah mas'a: bukit Shafa di kiri, Marwah di kanan, lampu hijau di tengah" hidden>
 <rect x="0" y="66" width="600" height="140" fill="var(--floor)"/>
@@ -174,11 +177,6 @@ footer p{max-width:90ch}
 <label for="spd">Kecepatan <select id="spd"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
 </div>
 <input type="range" id="scrub" min="0" max="100" step="0.1" value="0" aria-label="Posisi simulasi">
-<div class="opts">
-<label><input type="checkbox" id="oMale" checked> Jamaah laki-laki (raml dan lari kecil)</label>
-<label><input type="checkbox" id="oLat" checked> Latin</label>
-<label><input type="checkbox" id="oMean" checked> Arti</label>
-</div>
 </section>
 
 <aside class="read" aria-live="polite">
@@ -193,45 +191,37 @@ footer p{max-width:90ch}
 <section class="band wrap loc" id="loc" hidden>
 <div class="locg">
 <div>
-<svg id="locRing" viewBox="-120 -120 240 240" role="img" aria-label="Jumlah putaran tawaf yang sudah selesai">
-<g id="locSeg"></g>
-<text class="n" id="locN" x="0" y="22" text-anchor="middle">0</text>
-<text class="d" x="0" y="54" text-anchor="middle">dari 7 putaran</text>
-</svg>
-<div class="gps" id="locSt">Berdiri sejajar garis Hajar Aswad (lampu hijau di dinding), lalu tekan Mulai.</div>
+<div class="where"><span id="lw1">Putaran 1 dari 7</span><span id="lw2"></span></div>
+<div id="slotLoc"></div>
+<p class="hint" id="lHint">Ketuk peta di posisi Anda untuk menyesuaikan doa.</p>
+<div class="dots" id="lDots" role="img" aria-label="Putaran yang sudah selesai"></div>
 <button class="big" id="lTap">Mulai di garis Hajar Aswad</button>
+
+
+<button class="big" id="lSai" style="background:var(--ink);color:var(--bg)" hidden>Lanjut ke simulasi sa'i</button>
+
+</div>
+<aside class="read" id="lRead" aria-live="polite"></aside>
+<div class="lB">
+<div class="ctrl" id="lNav"><button id="lPrevD">Doa sebelumnya</button><button id="lNextD">Doa berikutnya</button></div>
+<div class="gps" id="locSt">Berdiri sejajar garis Hajar Aswad (lampu hijau di dinding), lalu tekan Mulai.</div>
+<button class="big" id="lGps" style="min-height:52px;background:var(--ink);color:var(--bg)">Aktifkan GPS ponsel</button>
 <div class="ctrl">
 <button id="lUndo">Batalkan 1 putaran</button>
 <button id="lReset">Ulang dari nol</button>
 </div>
-
-<div class="ctrl" id="lNav"><button id="lPrevD">Doa sebelumnya</button><button id="lNextD">Doa berikutnya</button></div>
-</div>
-<aside class="read" id="lRead" aria-live="polite"></aside>
-<div class="lB">
+<details id="dMap"><summary>Peta GPS sebenarnya</summary>
 <svg id="locMap" class="map" viewBox="-300 -300 600 600" role="img" aria-label="Peta posisi Anda terhadap Ka'bah dari GPS ponsel" style="aspect-ratio:1;margin-bottom:12px"></svg>
-<button class="big" id="lGps" style="min-height:52px;background:var(--ink);color:var(--bg)">Aktifkan GPS ponsel</button>
-<details>
-<summary>Seberapa akurat GPS di Masjidil Haram?</summary>
-<ul>
-<li>Doa di layar berganti empat kali tiap putaran. Dengan GPS, pergantiannya mengikuti posisi Anda. Tanpa GPS, doa berganti sendiri kira-kira tiap 45 detik, dan Anda bisa memakai tombol "Doa berikutnya" bila langkah Anda lebih cepat atau lebih lambat.</li>
-<li>Titik emas di peta adalah posisi Anda menurut GPS, dan lingkaran pucat di sekitarnya adalah rentang kelesetannya. Garis Hajar Aswad di peta dan di hitungan memakai arah kira-kira 105 derajat dari utara, dilihat dari tengah Ka'bah.</li>
-<li>GPS ponsel biasanya meleset 5 sampai 20 m di area terbuka, dan bisa lebih dari 30 m di lantai beratap, basement, atau dekat bangunan tinggi. Jarak jamaah ke Ka'bah saat tawaf di mataf sering hanya 10 sampai 40 m, jadi meleset sedikit saja sudah berpengaruh.</li>
-<li>Hitungan dimulai sendiri saat GPS melihat Anda melewati garis Hajar Aswad, lalu bertambah setiap satu keliling penuh, dengan bunyi pendek. Biarkan layar menyala dan ponsel tidak terkunci, karena hitungan berhenti bila aplikasi ditutup atau layar mati.</li>
-<li>Bila hitungan GPS terasa meleset, tekan tombol besar saat melewati garis Hajar Aswad, atau "Batalkan 1 putaran". Tombol selalu menang atas GPS dan sekaligus mengkalibrasi ulang.</li>
-<li>Untuk memasang sebagai aplikasi di iPhone: buka di Safari, tekan Bagikan, lalu "Tambah ke Layar Utama". Setelah dibuka sekali, aplikasi tetap bisa dipakai tanpa internet.</li>
-<li>Di lantai atas dan atap, sinyal lebih lemah. Andalkan tombol manual.</li>
-<li>Hitungan tersimpan di ponsel, jadi tidak hilang bila halaman tertutup. Bila ragu jumlah putaran, ambil yang lebih sedikit.</li>
-<li>Fitur lokasi tidak bisa berjalan di pratinjau claude.ai. Di sana halaman ini menjadi penghitung manual. GPS hanya aktif bila halaman dibuka langsung di browser ponsel melalui alamat https.</li>
-</ul>
 </details>
+
 </div>
 </div>
 </section>
 
+<div id="guide" hidden>
 <section class="band flow"><div class="wrap">
 <h2>Urutan umrah dari miqat sampai tahallul</h2>
-<p class="lede">Tawaf, shalat di belakang Maqam Ibrahim, dan sa'i bisa diputar di simulasi di atas.</p>
+<p class="lede">Tawaf, shalat di belakang Maqam Ibrahim, dan sa'i bisa diputar di menu Tawaf dan Sa'i.</p>
 <div class="steps">
 <div class="step"><b>Ihram dan niat</b><p>Mandi, memakai pakaian ihram, lalu berniat di miqat. Talbiyah dibaca terus sampai mulai tawaf.</p><p class="ar" lang="ar">لَبَّيْكَ اللّٰهُمَّ عُمْرَةً</p><p>Labbaika Allāhumma 'umratan</p></div>
 <div class="step on" id="stT"><b>Tawaf</b><p>Tujuh putaran, Ka'bah di sebelah kiri, mulai dan selesai di garis Hajar Aswad.</p><button data-go="tawaf" data-t="0">Putar tawaf</button></div>
@@ -261,9 +251,30 @@ footer p{max-width:90ch}
 </ul></div>
 </div></section>
 
+<section class="band"><div class="wrap notes" style="grid-template-columns:minmax(0,1fr)"><div><h3>Pengaturan</h3>
+<div class="opts">
+<label><input type="checkbox" id="oMale" checked> Jamaah laki-laki (raml dan lari kecil)</label>
+<label><input type="checkbox" id="oLat" checked> Latin</label>
+<label><input type="checkbox" id="oMean" checked> Arti</label>
+</div>
+</div><div>
+<h3>Penghitung otomatis dan GPS</h3>
+<ul>
+<li>Doa di layar berganti empat kali tiap putaran. Dengan GPS, pergantiannya mengikuti posisi Anda. Tanpa GPS, doa berganti sendiri kira-kira tiap 45 detik, dan Anda bisa memakai tombol "Doa berikutnya" bila langkah Anda lebih cepat atau lebih lambat.</li>
+<li>Titik emas di peta adalah posisi Anda menurut GPS, dan lingkaran pucat di sekitarnya adalah rentang kelesetannya. Garis Hajar Aswad di peta dan di hitungan memakai arah kira-kira 105 derajat dari utara, dilihat dari tengah Ka'bah.</li>
+<li>GPS ponsel biasanya meleset 5 sampai 20 m di area terbuka, dan bisa lebih dari 30 m di lantai beratap, basement, atau dekat bangunan tinggi. Jarak jamaah ke Ka'bah saat tawaf di mataf sering hanya 10 sampai 40 m, jadi meleset sedikit saja sudah berpengaruh.</li>
+<li>Hitungan dimulai sendiri saat GPS melihat Anda melewati garis Hajar Aswad, lalu bertambah setiap satu keliling penuh, dengan bunyi pendek. Biarkan layar menyala dan ponsel tidak terkunci, karena hitungan berhenti bila aplikasi ditutup atau layar mati.</li>
+<li>Bila hitungan GPS terasa meleset, tekan tombol besar saat melewati garis Hajar Aswad, atau "Batalkan 1 putaran". Tombol selalu menang atas GPS dan sekaligus mengkalibrasi ulang.</li>
+<li>Untuk memasang sebagai aplikasi di iPhone: buka di Safari, tekan Bagikan, lalu "Tambah ke Layar Utama". Setelah dibuka sekali, aplikasi tetap bisa dipakai tanpa internet.</li>
+<li>Di lantai atas dan atap, sinyal lebih lemah. Andalkan tombol manual.</li>
+<li>Hitungan tersimpan di ponsel, jadi tidak hilang bila halaman tertutup. Bila ragu jumlah putaran, ambil yang lebih sedikit.</li>
+<li>Fitur lokasi tidak bisa berjalan di pratinjau claude.ai. Di sana halaman ini menjadi penghitung manual. GPS hanya aktif bila halaman dibuka langsung di browser ponsel melalui alamat https.</li>
+</ul>
+</div></div></section>
 <footer class="band"><div class="wrap">
 <p>Sumber utama: hadits Jabir tentang haji Nabi ﷺ (HR Muslim no. 1218), QS Al-Baqarah 125, 158 dan 201, serta hadits yang disebut di setiap bacaan. Denah bersifat skematis; jarak, kepadatan, dan ukuran tidak sesuai skala. Untuk hal fikih yang rinci, ikuti arahan pembimbing ibadah rombongan Anda.</p>
 </div></footer>
+</div>
 
 <script>
 {
@@ -371,7 +382,7 @@ $('crowdT').innerHTML=crowdT.map(()=>'<circle r="4.5" fill="var(--dot)" stroke="
 $('crowdS').innerHTML=crowdS.map(()=>'<circle r="4.5" fill="var(--dot)" stroke="var(--dotl)" stroke-width="1.5"/>').join('');
 const dotsT=[...$('crowdT').children],dotsS=[...$('crowdS').children];
 function moveCrowd(dt){
-  if(S.mode==='tawaf'){crowdT.forEach((c,i)=>{c.a+=c.w*dt*(150/c.r);const x=c.r*Math.cos(c.a),y=-c.r*Math.sin(c.a);dotsT[i].setAttribute('cx',x.toFixed(1));dotsT[i].setAttribute('cy',y.toFixed(1))})}
+  if(S.mode!=='sai'){crowdT.forEach((c,i)=>{c.a+=c.w*dt*(150/c.r);const x=c.r*Math.cos(c.a),y=-c.r*Math.sin(c.a);dotsT[i].setAttribute('cx',x.toFixed(1));dotsT[i].setAttribute('cy',y.toFixed(1))})}
   else{crowdS.forEach((c,i)=>{const g=c.u>GA&&c.u<GB;c.u+=(c.l?-1:1)*c.v*dt*(g?1.6:1);if(c.u>1)c.u-=1;if(c.u<0)c.u+=1;dotsS[i].setAttribute('cx',(90+c.u*420).toFixed(1));dotsS[i].setAttribute('cy',((c.l?170:102)+c.j*.6).toFixed(1))})}
 }
 
@@ -404,17 +415,22 @@ function laps(cur,n){
   h+=`<button data-lap="${n}" class="${cur===n?'now':''}" style="padding:0 14px">${sai?'Tahallul':'Shalat dan zamzam'}</button>`;
   $('laps').innerHTML=h;
 }
+const TT={lokasi:'Hitung tawaf',tawaf:'Simulasi tawaf',sai:'Simulasi sa\'i',panduan:'Panduan umrah'};
 function render(){
-  const lok=S.mode==='lokasi';$('stage').toggleAttribute('hidden',lok);$('loc').toggleAttribute('hidden',!lok);$('tab-lokasi').setAttribute('aria-selected',lok);
-  if(lok){$('tab-tawaf').setAttribute('aria-selected',false);$('tab-sai').setAttribute('aria-selected',false);renderLoc();return}
+  const lok=S.mode==='lokasi',pan=S.mode==='panduan';
+  $('stage').toggleAttribute('hidden',lok||pan);$('loc').toggleAttribute('hidden',!lok);$('guide').toggleAttribute('hidden',!pan);
+  for(const m in TT)$('tab-'+m).setAttribute('aria-selected',S.mode===m);
+  $('hT').textContent=TT[S.mode];
+  document.body.classList.toggle('nolat',!S.lat);document.body.classList.toggle('nomean',!S.mean);
+  const sv=$('svgT'),slot=$(lok?'slotLoc':'slotSim');if(sv.parentNode!==slot)slot.appendChild(sv);
+  if(pan)return;
+  if(lok){sv.removeAttribute('hidden');renderLoc();return}
   const tawaf=S.mode==='tawaf';
   $('svgT').toggleAttribute('hidden',!tawaf);$('svgS').toggleAttribute('hidden',tawaf);
-  $('tab-tawaf').setAttribute('aria-selected',tawaf);$('tab-sai').setAttribute('aria-selected',!tawaf);
   const sc=$('scrub');sc.max=(tawaf?totT:totS).toFixed(1);sc.value=(tawaf?S.tT:S.tS).toFixed(1);
   tawaf?renderT():renderS();
   $('tPlay').textContent=S.play?'Jeda':'Putar';
   $('icPlay').innerHTML=S.play?'<path d="M4 3h4v14H4zM12 3h4v14h-4z"/>':'<path d="M5 3l12 7-12 7z"/>';
-  document.body.classList.toggle('nolat',!S.lat);document.body.classList.toggle('nomean',!S.mean);
 }
 
 /* ---------- Kontrol ---------- */
@@ -423,10 +439,11 @@ const tot=()=>S.mode==='tawaf'?totT:totS;
 const getT=()=>S.mode==='tawaf'?S.tT:S.tS;
 const setT=v=>{v=Math.max(0,Math.min(tot(),v));if(S.mode==='tawaf')S.tT=v;else S.tS=v};
 function jump(dir){const cp=S.mode==='tawaf'?cpT:cpS,t=getT();let v;if(dir>0)v=cp.find(c=>c>t+.05);else v=[...cp].reverse().find(c=>c<t-.6);setT((v??(dir>0?tot()-.01:0))+.02);render()}
-function mode(m){if(m==='lokasi')S.play=false;if(m!==S.mode){S.mode=m;lapKey='';lastId='';moveCrowd(0)}render()}
+function mode(m){if(m==='lokasi'||m==='panduan')S.play=false;if(m!==S.mode){S.mode=m;lapKey='';lastId='';locId='';moveCrowd(0);try{scrollTo(0,0)}catch(e){}}render()}
 $('tab-tawaf').onclick=()=>{setHash('tawaf');mode('tawaf')};
 $('tab-sai').onclick=()=>{setHash('sai');mode('sai')};
 $('tab-lokasi').onclick=()=>{setHash('lokasi');mode('lokasi')};
+$('tab-panduan').onclick=()=>{setHash('panduan');mode('panduan')};
 $('bPlay').onclick=()=>{if(getT()>=tot()-.02)setT(0);S.play=!S.play;render()};
 $('bPrev').onclick=()=>jump(-1);$('bNext').onclick=()=>jump(1);
 $('bRe').onclick=()=>{setT(0);render()};
@@ -439,10 +456,10 @@ $('laps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
   if(S.mode==='tawaf'){const s=segT[i];S.tT=s.t0+.02}else{const s=i===7?segS[segS.length-1]:segS.find(x=>x.k==='walk'&&x.lap===i);S.tS=s.t0+.02}render()};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const m=b.dataset.go;mode(m);setHash(m);
   const t=b.dataset.t;if(m==='tawaf')S.tT=t==='maqam'?segT[7].t0+.02:0;else S.tS=t==='end'?segS[segS.length-1].t0+.02:0;
-  S.play=!reduce;render();$('wh1').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+  S.play=!reduce;render();try{scrollTo(0,0)}catch(e){}});
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;
   if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('bPlay').click()}});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='tawaf'||h==='sai'||h==='lokasi')mode(h)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h in TT)mode(h)});
 
 /* ---------- Hitung di lokasi ---------- */
 const KA={lat:21.422487,lon:39.826206},HA=105;
@@ -474,21 +491,42 @@ function startGps(){if(L.watch!==null&&L.gps)return;if(L.watch!==null){try{navig
 let actx=null;
 function buzz(){try{navigator.vibrate?.(200)}catch(e){}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.25)}catch(e){}
-  try{const r=$('locRing');r.style.transition='none';r.style.transform='scale(1.08)';setTimeout(()=>{r.style.transition='transform .5s';r.style.transform=''},60)}catch(e){}}
+  try{const r=$('svgT');r.style.transition='none';r.style.transform='scale(1.08)';setTimeout(()=>{r.style.transition='transform .5s';r.style.transform=''},60)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&L.watch!==null)try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}});
 addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}},{once:true});
 $('lTap').onclick=()=>{if(!L.on){L.on=true;L.n=0}else if(L.n<7){L.n++;buzz()}L.acc=0;L.qo=0;L.tap=Date.now();saveLoc();startGps();renderLoc()};
 $('lPrevD').onclick=()=>{const q=locQ();if(q>0){L.qo-=1;L.tap=Math.min(L.tap,Date.now()-12001)}renderLoc()};
 $('lNextD').onclick=()=>{if(locQ()<3){const fr=Date.now()-L.tap<12000&&L.acc<25&&L.qo===0;if(fr)L.tap=Date.now()-12001;else L.qo+=1}renderLoc()};
+$('lSai').onclick=()=>{setHash('sai');mode('sai');S.tS=0;S.play=!reduce;render()};
 $('lGps').onclick=()=>{L.msg='';startGps();renderLoc()};
 $('lUndo').onclick=()=>{if(L.n>0)L.n--;L.acc=0;L.qo=0;L.tap=Date.now();saveLoc();renderLoc()};
 $('lReset').onclick=()=>{L.on=false;L.n=0;L.acc=0;L.qo=0;L.tap=0;saveLoc();renderLoc()};
-function locQ(){const base=L.gps&&L.acc>0?(L.acc>=268?3:L.acc>=180?2:L.acc>=90?1:0):Math.min(3,Math.floor((Date.now()-L.tap)/45000));return Math.max(0,Math.min(3,base+L.qo))}
+function locBase(){return L.gps&&L.acc>0?(L.acc>=268?3:L.acc>=180?2:L.acc>=90?1:0):Math.min(3,Math.floor((Date.now()-L.tap)/45000))}
+function locQ(){return Math.max(0,Math.min(3,locBase()+L.qo))}
+const locFresh=()=>Date.now()-L.tap<12000&&L.acc<25&&L.qo===0;
+function locDeg(){if(!L.on)return 0;if(L.gps&&L.acc>0&&L.qo===0)return Math.min(359,L.acc);return locFresh()?3:[48,135,224,315][locQ()]}
+let La=0,Lx=R,Ly=0;
+function animLoc(dt){
+  const n=Math.min(7,L.n),done=L.on&&n>=7;
+  if(L.on&&!done&&!reduce)moveCrowd(dt*.6);
+  let tx,ty;
+  if(done){tx=92;ty=-92;La=0}
+  else{let d=locDeg()-La;if(d<-180)d+=360;La=reduce?locDeg():La+d*Math.min(1,dt*2.5);La=(La+360)%360;const a=La*Math.PI/180;tx=R*Math.cos(a);ty=-R*Math.sin(a)}
+  Lx+=(tx-Lx)*(reduce?1:Math.min(1,dt*6));Ly+=(ty-Ly)*(reduce?1:Math.min(1,dt*6));
+  $('meT').setAttribute('transform',`translate(${Lx.toFixed(1)},${Ly.toFixed(1)})`);
+  if(!done&&La>1){const pts=[],m=Math.max(2,Math.ceil(La/5));for(let i=0;i<=m;i++){const a=La*i/m*Math.PI/180;pts.push((R*Math.cos(a)).toFixed(1)+','+(-R*Math.sin(a)).toFixed(1))}$('trail').setAttribute('d','M'+pts.join(' L'))}else $('trail').setAttribute('d','');
+}
+$('svgT').addEventListener('click',e=>{
+  if(S.mode!=='lokasi'||!L.on||L.n>=7)return;
+  const sv=$('svgT'),m=sv.getScreenCTM();if(!m)return;const x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;
+  if(Math.hypot(x,y)<80)return;
+  const g=(Math.atan2(-y,x)*180/Math.PI+360)%360,q=g>=268?3:g>=180?2:g>=90?1:0;
+  L.tap=Math.min(L.tap,Date.now()-12001);L.qo=0;L.qo=q-locBase();renderLoc();
+});
 function locRead(){
   if(!L.on)return readT({key:'istilam',r:0});
   if(L.n>=7)return readT({key:'maqam',r:7});
-  const fresh=Date.now()-L.tap<12000&&L.acc<25&&L.qo===0;
-  if(fresh)return readT({key:'istilam',r:L.n});
+  if(locFresh())return readT({key:'istilam',r:L.n});
   const q=locQ();
   return q===3?readT({key:'yamani',r:L.n}):readT({key:'dzikir',r:L.n,q});
 }
@@ -512,12 +550,11 @@ let locId='';
 function renderLoc(){
   if(S.mode!=='lokasi')return;
   renderMap();
-  const n=Math.min(7,L.n),f=L.on&&n<7?Math.max(0,Math.min(1,L.acc/360)):0;
-  $('locN').textContent=n;
-  const seg=[];for(let i=0;i<7;i++){const a0=-90+i*360/7+2,a1=-90+(i+1)*360/7-2,fill=i<n?1:i===n?f:0;
-    const arc=(e,c,w)=>{const k=Math.PI/180,b=a0+(a1-a0)*e,x0=100*Math.cos(a0*k),y0=100*Math.sin(a0*k),x1=100*Math.cos(b*k),y1=100*Math.sin(b*k);return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A100,100 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
-    seg.push(arc(1,'var(--line)',18));if(fill>0)seg.push(arc(fill,'var(--gold)',18))}
-  $('locSeg').innerHTML=seg.join('');
+  const n=Math.min(7,L.n);
+  $('lw1').textContent=!L.on?'Siap memulai tawaf':n>=7?'Tawaf selesai':`Putaran ${n+1} dari 7`;
+  $('lw2').textContent=!L.on?'':n>=7?'7 putaran':L.gps?'GPS aktif':'Manual';
+  $('lDots').innerHTML=Array.from({length:7},(_,i)=>`<i class="${L.on&&i<n?'done':L.on&&i===n?'now':''}"></i>`).join('');
+  $('lHint').hidden=!L.on||n>=7||(L.gps&&L.acc>0);$('lSai').hidden=!(L.on&&n>=7);$('lTap').hidden=L.on&&n>=7;
   $('lTap').textContent=!L.on?'Mulai di garis Hajar Aswad':n>=7?'Tujuh putaran selesai':`Saya melewati garis Hajar Aswad (putaran ${n+1} selesai)`;
   $('lTap').disabled=L.on&&n>=7;$('lNav').hidden=!L.on||n>=7;
   let st=!L.on?(L.gps&&L.d!==null&&L.d<150?'Penghitung otomatis siap. Hitungan dimulai sendiri saat Anda melewati garis Hajar Aswad. Biarkan layar menyala.':L.gps?'Penghitung otomatis akan aktif saat Anda berada di area tawaf.':'Aktifkan GPS agar putaran terhitung sendiri, atau berdiri sejajar garis Hajar Aswad lalu tekan Mulai.'):n>=7?'Tawaf selesai. Lanjutkan shalat dua rakaat di belakang Maqam Ibrahim.':L.gps?(L.a===null?'GPS aktif, mencari posisi.':`GPS aktif, akurasi sekitar ${L.a} m`+(L.d!==null?`, ${L.d} m dari Ka'bah`:'')+`. Perkiraan putaran ini: ${Math.max(0,Math.round(L.acc/3.6))}%.`):'Mode manual. Tekan tombol besar setiap kali melewati garis Hajar Aswad.';
@@ -533,22 +570,22 @@ setInterval(()=>{if(S.mode==='lokasi')renderLoc()},3000);
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(S.play&&S.mode!=='lokasi'){const d=dt*S.speed;setT(getT()+d);moveCrowd(d);if(getT()>=tot()-.001)S.play=false;render()}
+  if(S.mode==='lokasi')animLoc(dt);
+  else if(S.play&&S.mode!=='panduan'){const d=dt*S.speed;setT(getT()+d);moveCrowd(d);if(getT()>=tot()-.001)S.play=false;render()}
   requestAnimationFrame(frame);
 }
 
 function start(d){
   if(d&&typeof d==='object')for(const k of ['mode','tT','tS','speed','male','lat','mean'])if(k in d)S[k]=d[k];
-  const h=location.hash.slice(1);if(h==='tawaf'||h==='sai'||h==='lokasi')S.mode=h;
+  const h=location.hash.slice(1);if(h in TT)S.mode=h;
   const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,top=(()=>{try{return window.top===window}catch(e){return false}})();
-  if(!h&&app)S.mode='lokasi';
+  if(!(h in TT)&&(app||(top&&location.protocol==='https:')))S.mode='lokasi';
   loadLoc();if(L.on||(top&&location.protocol==='https:'&&S.mode==='lokasi'))startGps();
   if(top&&location.protocol==='https:'&&'serviceWorker' in navigator)try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-  if(S.mode==='lokasi')S.play=false;
   $('oMale').checked=S.male;$('oLat').checked=S.lat;$('oMean').checked=S.mean;$('spd').value=String(S.speed);
   buildT();buildS();S.tT=Math.min(S.tT,totT);S.tS=Math.min(S.tS,totS);
-  const m=S.mode;S.mode=m==='tawaf'?'sai':'tawaf';moveCrowd(0);S.mode=m;moveCrowd(0);
-  if(S.mode!=='lokasi')S.play=!reduce;render();requestAnimationFrame(t=>{last=t;frame(t)});
+  const m=S.mode;S.mode='sai';moveCrowd(0);S.mode='tawaf';moveCrowd(0);S.mode=m;
+  S.play=!reduce&&(S.mode==='tawaf'||S.mode==='sai');render();requestAnimationFrame(t=>{last=t;frame(t)});
 }
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,tT:S.tT,tS:S.tS,speed:S.speed,male:S.male,lat:S.lat,mean:S.mean}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
