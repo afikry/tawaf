@@ -46,6 +46,9 @@ button,select{font-family:inherit}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
 .where{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;font-size:17px;margin-bottom:8px}
 .where span:last-child{color:var(--gold)}
+@keyframes pulse{0%{transform:scale(.7);opacity:.45}100%{transform:scale(1.7);opacity:0}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 svg.map{width:100%;height:auto;display:block;border-radius:18px;background:var(--floor)}
 #svgT{max-height:68vh;aspect-ratio:1}
 .lb{font:600 20px "Plus Jakarta Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--floor);stroke-width:6px;stroke-linejoin:round}
@@ -120,17 +123,20 @@ footer p{max-width:90ch}
 <div class="where"><span id="wh1">Putaran 1 dari 7</span><span id="wh2"></span></div>
 
 <div id="slotSim"><svg id="svgT" class="map" viewBox="-300 -300 600 600" role="img" aria-label="Denah mataf: Ka'bah di tengah, jamaah berputar berlawanan arah jarum jam">
+<defs><radialGradient id="gFloor" r="60%"><stop offset="0" stop-color="var(--dot)" stop-opacity=".75"/><stop offset=".55" stop-color="var(--dot)" stop-opacity=".25"/><stop offset="1" stop-color="var(--dot)" stop-opacity="0"/></radialGradient>
+<linearGradient id="gKis" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2721"/><stop offset="1" stop-color="#0c0b09"/></linearGradient></defs>
+<rect x="-300" y="-300" width="600" height="600" fill="url(#gFloor)"/>
 <g id="ringsT"></g>
 <line x1="76" y1="0" x2="300" y2="0" stroke="var(--grn)" stroke-width="3" stroke-dasharray="9 7"/>
 <g id="crowdT"></g>
 <g id="arrowsT"></g>
 <path id="trail" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" opacity=".75"/>
-<polygon points="80,8 8,-64 -64,8 8,80" fill="#000" opacity=".16"/>
+<polygon points="72,0 0,72 22,94 94,22" fill="#000" opacity=".13"/><polygon points="72,0 0,72 10,82 82,10" fill="#000" opacity=".12"/>
 <path id="hijrF" fill="var(--dot)" opacity=".55"/>
 <path id="hijrO" fill="none" stroke="var(--dotl)" stroke-width="10" stroke-linecap="round"/>
 <path id="hijr" fill="none" stroke="#f3f0e8" stroke-width="6" stroke-linecap="round"/>
-<polygon points="72,0 0,-72 -72,0 0,72" fill="#15130f"/>
-<polygon points="60,0 0,-60 -60,0 0,60" fill="none" stroke="#c9a24a" stroke-width="4"/>
+<polygon points="72,0 0,-72 -72,0 0,72" fill="url(#gKis)"/><polygon points="72,0 0,-72 -72,0 0,72" fill="none" stroke="#3a352c" stroke-width="1.5"/>
+<polygon points="62,0 0,-62 -62,0 0,62" fill="none" stroke="#c9a24a" stroke-width="5"/><polygon points="62,0 0,-62 -62,0 0,62" fill="none" stroke="#f0d68a" stroke-width="1.2" stroke-dasharray="3 5"/>
 <polygon points="56,0 0,-56 -56,0 0,56" fill="none" stroke="#2a2620" stroke-width="1.5"/>
 <line x1="52" y1="-20" x2="40" y2="-32" stroke="#d6b04a" stroke-width="7"/>
 <circle cx="67" cy="0" r="7" fill="#3b2d25" stroke="#c4c8cc" stroke-width="3"/>
@@ -143,7 +149,7 @@ footer p{max-width:90ch}
 <text class="lb" x="-100" y="-104" text-anchor="middle">Hijr Ismail</text>
 <text class="lb" x="88" y="-84">Maqam Ibrahim</text>
 <text class="lb m" x="0" y="6" text-anchor="middle" fill="#fff" style="fill:#e9e4d6;stroke:none">Ka'bah</text>
-<g id="meT"><circle r="18" fill="var(--gold)" opacity=".28"/><circle r="9" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/></g>
+<g id="meT"><circle class="pulse" r="18" fill="var(--gold)" opacity=".28"/><circle r="10" fill="var(--gold)" stroke="#fff" stroke-width="3"/><circle r="3.5" fill="#fff"/></g>
 </svg></div>
 
 <svg id="svgS" class="map" viewBox="0 0 600 270" role="img" aria-label="Denah mas'a: bukit Shafa di kiri, Marwah di kanan, lampu hijau di tengah" hidden>
@@ -160,7 +166,7 @@ footer p{max-width:90ch}
 <path d="M496,210 C504,150 522,116 548,114 C572,112 592,150 600,210 Z" fill="var(--rock)"/>
 <path d="M548,114 C572,112 592,150 600,210 L566,210 C566,170 558,130 548,114 Z" fill="#000" opacity=".14"/>
 <g id="crowdS"></g>
-<g id="meS"><circle r="16" fill="var(--gold)" opacity=".28"/><circle r="8.5" fill="var(--gold)" stroke="var(--bg)" stroke-width="3"/></g>
+<g id="meS"><circle class="pulse" r="16" fill="var(--gold)" opacity=".28"/><circle r="9" fill="var(--gold)" stroke="#fff" stroke-width="3"/><circle r="3" fill="#fff"/></g>
 <text class="lb g" x="238" y="44" text-anchor="middle">Lampu hijau</text>
 <text class="lb m" x="450" y="44" text-anchor="middle">↑ arah Ka'bah</text>
 <text class="lb" x="52" y="244" text-anchor="middle">Shafa</text>
@@ -368,22 +374,23 @@ function showRead(o,id){
 }
 
 /* ---------- Gambar statis ---------- */
-$('ringsT').innerHTML=[100,130,160,190,220,250,280].map(r=>`<circle r="${r}" fill="none" stroke="var(--ring)" stroke-width="2"/>`).join('');
+$('ringsT').innerHTML=Array.from({length:36},(_,i)=>{const a=i*Math.PI/18,c=Math.cos(a),n=Math.sin(a);return `<line x1="${(100*c).toFixed(1)}" y1="${(100*n).toFixed(1)}" x2="${(430*c).toFixed(1)}" y2="${(430*n).toFixed(1)}" stroke="var(--ring)" stroke-width="1" opacity=".55"/>`}).join('')+[100,130,160,190,220,250,280,310,340,370,400].map(r=>`<circle r="${r}" fill="none" stroke="var(--ring)" stroke-width="${r%60===40?2.5:1.5}"/>`).join('');
 {const pts=[];for(let i=0;i<=24;i++){const ph=(-45-i*7.5)*Math.PI/180;pts.push(((-36+40*Math.cos(ph)).toFixed(1))+','+((-36+40*Math.sin(ph)).toFixed(1)))}const d='M'+pts.join(' L');$('hijr').setAttribute('d',d);$('hijrF').setAttribute('d',d+'Z');$('hijrO').setAttribute('d',d)}
 $('arrowsT').innerHTML=[40,115,195,240,320].map(g=>{const a=g*Math.PI/180,x=R*Math.cos(a),y=-R*Math.sin(a),rot=Math.atan2(-Math.cos(a),-Math.sin(a))*180/Math.PI;return `<path d="M-7,-8 L5,0 L-7,8" fill="none" stroke="var(--mut)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})"/>`}).join('');
 $('arrowsS').innerHTML=[150,330,460].map(x=>`<path d="M${x-6},${94} l12,8 l-12,8z"/>`).join('')+[150,330,460].map(x=>`<path d="M${x+6},${162} l-12,8 l12,8z"/>`).join('');
 
 /* ---------- Kerumunan ---------- */
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const crowdT=Array.from({length:150},()=>({r:92+rnd()*190,a:rnd()*Math.PI*2,w:.18+rnd()*.22}));
+const crowdT=Array.from({length:170},()=>({r:92+rnd()*190,a:rnd()*Math.PI*2,w:.18+rnd()*.22}));
 const crowdS=Array.from({length:80},()=>({u:rnd(),l:rnd()<.5?0:1,j:(rnd()-.5)*44,v:.035+rnd()*.03}));
 crowdT.forEach(c=>{if(c.r<108)c.r+=24});
-$('crowdT').innerHTML=crowdT.map(()=>'<circle r="4.5" fill="var(--dot)" stroke="var(--dotl)" stroke-width="1.5"/>').join('');
-$('crowdS').innerHTML=crowdS.map(()=>'<circle r="4.5" fill="var(--dot)" stroke="var(--dotl)" stroke-width="1.5"/>').join('');
+const fig=()=>{const k=rnd(),body=k<.62?'var(--dot)':k<.8?'#2b2b33':k<.9?'#7d8a99':'#b9a27c',head=k<.62?(rnd()<.5?'#6b584b':'#8a7361'):k<.8?'#17171c':'#efece4';return `<g><ellipse rx="3.6" ry="6.2" fill="${body}" stroke="var(--dotl)" stroke-width="1"/><circle r="2.3" fill="${head}"/></g>`};
+$('crowdT').innerHTML=crowdT.map(fig).join('');
+$('crowdS').innerHTML=crowdS.map(fig).join('');
 const dotsT=[...$('crowdT').children],dotsS=[...$('crowdS').children];
 function moveCrowd(dt){
-  if(S.mode!=='sai'){crowdT.forEach((c,i)=>{c.a+=c.w*dt*(150/c.r);const x=c.r*Math.cos(c.a),y=-c.r*Math.sin(c.a);dotsT[i].setAttribute('cx',x.toFixed(1));dotsT[i].setAttribute('cy',y.toFixed(1))})}
-  else{crowdS.forEach((c,i)=>{const g=c.u>GA&&c.u<GB;c.u+=(c.l?-1:1)*c.v*dt*(g?1.6:1);if(c.u>1)c.u-=1;if(c.u<0)c.u+=1;dotsS[i].setAttribute('cx',(90+c.u*420).toFixed(1));dotsS[i].setAttribute('cy',((c.l?170:102)+c.j*.6).toFixed(1))})}
+  if(S.mode!=='sai'){crowdT.forEach((c,i)=>{c.a+=c.w*dt*(150/c.r);const x=c.r*Math.cos(c.a),y=-c.r*Math.sin(c.a);dotsT[i].setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(-c.a*180/Math.PI-90+Math.sin(c.a*7+i)*8).toFixed(0)})`)})}
+  else{crowdS.forEach((c,i)=>{const g=c.u>GA&&c.u<GB;c.u+=(c.l?-1:1)*c.v*dt*(g?1.6:1);if(c.u>1)c.u-=1;if(c.u<0)c.u+=1;dotsS[i].setAttribute('transform',`translate(${(90+c.u*420).toFixed(1)},${((c.l?170:102)+c.j*.6+Math.sin(c.u*40+i)*1.5).toFixed(1)}) rotate(${c.l?180:0})`)})}
 }
 
 /* ---------- Render ---------- */
